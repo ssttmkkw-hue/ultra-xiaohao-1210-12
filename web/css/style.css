@@ -289,3 +289,7 @@ details.more dl { margin-top: 6px; }
 .free-in { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 10px; box-sizing: border-box; }
 /* 提问命中收音/音变：附上课件规则卡 */
 .rule-attach .ra-head { font-size: 13px; color: var(--pri); margin: 0 0 4px 2px; }
+.note-muted { color: var(--muted); font-size: .9em; }
+.laxasp-tip { margin: .5em 0; padding: .5em .7em; background: #fff8e6; border: 1px solid #f0dca8; border-radius: 8px; font-size: .9em; line-height: 1.5; }
+.laxasp-card { margin-top: .4em; }
+.laxasp-card p { margin: .3em 0; }

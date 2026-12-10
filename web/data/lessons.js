@@ -172,8 +172,8 @@ window.KO_LESSONS = [
       quiz: [
         { say: '小测 8 题。' },
         { set: [
-          { t: 'listen', ko: '너', opts: ['너', '노', '누', '느'] },
-          { t: 'listen', ko: '무', opts: ['무', '므', '모'] },
+          { t: 'listen', ko: '너', opts: ['너', '노', '누', '나'] },
+          { t: 'listen', ko: '무', opts: ['무', '머', '모'] },
           { t: 'read', ko: '오리', opts: ['오리', '어리', '우리'] },
           { t: 'listen', ko: '이마', opts: ['이마', '이나', '이라'], why: '检查本课新学的三个辅音 ㅁ/ㄴ/ㄹ 能否听出来' },
           { t: 'build', ko: '루', cs: ['ㄴ', 'ㅁ', 'ㄹ', 'ㅇ'], vs: ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ'] },
@@ -244,14 +244,14 @@ window.KO_LESSONS = [
           { t: 'word', ko: '가수', tiles: ['가', '수', '거', '소'] },
           { t: 'word', ko: '두부', tiles: ['두', '부', '도', '보'] },
           { t: 'match', by: 'zh', pairs: ['바지', '모자', '다리', '어디', '비'] },
-          { t: 'type', ko: '지구' }
+          { t: 'type', ko: '고기', why: '第 4 轮：原来听写 지구，但 지구 的合成音两个 ASR 都识别成 치고（词首平音带气），听写只能靠耳朵 → 换成识别稳定的 고기' }
         ] }
       ],
       quiz: [
         { say: '小测 8 题。' },
         { set: [
           { t: 'listen', ko: '도시', opts: ['도시', '도사', '더시'] },
-          { t: 'listen', ko: '구두', opts: ['구두', '고두', '그두'] },
+          { t: 'listen', ko: '구두', opts: ['구두', '구도', '고두'] },
           { t: 'read', ko: '바지', opts: ['바지', '버지', '바조'], why: '看字选罗马音：考字形 ㅏ/ㅓ、ㅣ/ㅗ 的辨认' },
           { t: 'build', ko: '수', cs: ['ㄱ', 'ㄷ', 'ㅂ', 'ㅅ', 'ㅈ'], vs: ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ'] },
           { t: 'read', ko: '어디', opts: ['어디', '오디', '어도'] },
@@ -409,7 +409,7 @@ window.KO_LESSONS = [
       independent: [
         { set: [
           { t: 'listen', ko: '짜다', opts: ['자다', '차다', '짜다'] },
-          { t: 'listen', ko: '싸다', opts: ['사다', '싸다'] },
+          { t: 'listen', ko: '사다', opts: ['사다', '싸다'], why: '第 4 轮：原来播放 싸다，但 싸다 的合成音 ASR 换了 3 种声音都识别成 사다（docs/audio-qa.md），改成播放 사다' },
           { t: 'read', ko: '꼬리', opts: ['꼬리', '고리', '코리'] },
           { t: 'word', ko: '오빠', tiles: ['오', '빠', '바', '파'] },
           { t: 'word', ko: '아저씨', tiles: ['아', '저', '씨', '시', '조'] },
@@ -500,7 +500,7 @@ window.KO_LESSONS = [
       independent: [
         { say: '自己做，提示少一点。' },
         { set: [
-          { t: 'listen', ko: '요리', opts: ['요리', '여리', '유리'] },
+          { t: 'listen', ko: '요리', opts: ['요리', '오리', '유리'] },
           { t: 'read', ko: '교수', opts: ['교수', '겨수', '구수'] },
           { t: 'word', ko: '메뉴', tiles: ['메', '뉴', '누', '매'] },
           { t: 'word', ko: '노래', tiles: ['노', '래', '너', '레'] },
@@ -578,8 +578,8 @@ window.KO_LESSONS = [
       guided: [
         { say: '练一练。' },
         { set: [
-          { t: 'listen', ko: '과자', opts: ['과자', '궈자', '고자'] },
-          { t: 'listen', ko: '뭐', opts: ['뭐', '머', '뫄'] },
+          { t: 'listen', ko: '과자', opts: ['과자', '궈자', '가자'] },
+          { t: 'listen', ko: '뭐', opts: ['뭐', '머', '무'] },
           { t: 'read', ko: '회사', opts: ['회사', '화사', '휘사'], why: '三个 ㅗ 打头 / ㅜ 打头的复合元音放在一起认字形' },
           { t: 'build', ko: '과', cs: ['ㄱ', 'ㅇ'], vs: ['ㅘ', 'ㅝ', 'ㅏ', 'ㅓ'] },
           { t: 'word', ko: '돼지', tiles: ['돼', '지', '디', '쥐'] },
@@ -652,7 +652,7 @@ window.KO_LESSONS = [
         { jongCard: 'ㅇ' },
         { set: [{ t: 'listen', ko: '밤', opts: ['반', '밤', '방'] }] },
         { contrast: 'jong-nasal' },
-        { set: [{ t: 'listen', ko: '곰', opts: ['곰', '곤'] }] },
+        { set: [{ t: 'listen', ko: '곰', opts: ['곰', '공'] }] },
         { say: '再看「っ」：がっこう、ばった、かっぱ 里的「っ」，堵的位置也不同。韩语收音就是停在这一下，不往下说。', ja: true },
         { jongCard: 'ㄱ' },
         { jongCard: 'ㄷ' },
@@ -696,7 +696,7 @@ window.KO_LESSONS = [
         { set: [
           { t: 'listen', ko: '강', opts: ['강', '감', '간'] },
           { t: 'listen', ko: '박', opts: ['박', '밥', '바'] },
-          { t: 'listen', ko: '눈', opts: ['눈', '눔', '누'] },
+          { t: 'listen', ko: '눈', opts: ['눈', '누', '문'] },
           { t: 'read', ko: '꽃', opts: ['꽃', '꼬', '꼼'] },
           { t: 'read', ko: '부엌', opts: ['부엌', '부어', '부언'] },
           { t: 'choice', q: '한국 最后一个音应该：', opts: ['停在「っ」那一下（舌根堵住）', '读成「く」'], ans: '停在「っ」那一下（舌根堵住）', ko: '한국', play: '한국', tag: 'jong-stop' },
@@ -779,7 +779,7 @@ window.KO_LESSONS = [
         { set: [
           { t: 'choice', q: '합니다 读作：', opts: ['[함니다]', '[합니다]', '[하니다]'], ans: '[함니다]', ko: '합니다', play: '합니다', tag: 'rule' },
           { t: 'choice', q: '중국어 读作：', opts: ['[중구거]', '[중국어]'], ans: '[중구거]', ko: '중국어', play: '중국어', tag: 'rule' },
-          { t: 'listen', ko: '영어', opts: ['영어', '여어', '연어'] },
+          { t: 'listen', ko: '영어', opts: ['영어', '용어', '연어'] },
           { t: 'read', ko: '직업', opts: ['직업', '지업', '직어'] },
           { t: 'listen', ko: '먹어요', opts: ['먹어요', '머어요', '멍어요'] },
           { t: 'choice', q: '한국말 读作：', opts: ['[한궁말]', '[한국말]', '[한구말]'], ans: '[한궁말]', ko: '한국말', play: '한국말', tag: 'rule' },

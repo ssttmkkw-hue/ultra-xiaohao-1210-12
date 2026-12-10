@@ -76,6 +76,7 @@ window.KO_PERSONA = {
   quizPass: '小测 {score}/{total}。{comment}',
   quizPassComment: ['过关！', '很稳。', '可以进入下一课了。'],
   quizFail: '小测 {score}/{total}，过关线是 {need} 题。不用急，我们把错的几题再过一遍。',
+  laxAspExcused: '（其中 {n} 道平音/送气音听辨错了不算进过关线——合成音里这对的差别比真人小，按「音调高低 + 手背测气」去分，复习时再练。）',
   focus: '{title}，这已经是第 {n} 次了。刚才的讲法可能不适合你，我换一种：',
   focusDrill: '专项小练 3 题，只练这一组，都是二选一。',
   quizRetryDone: '好，这几题现在都对了。错过的已经进错题本，下节课热身会再考。',

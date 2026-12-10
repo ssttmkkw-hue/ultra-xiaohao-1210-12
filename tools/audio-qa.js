@@ -7,12 +7,9 @@
  *   ③ 单音节：只比元音 / 初声 / 收音各自对不对，看有没有「整类」系统性失败（例如所有 ㅓ 都被听成 ㅗ）
  * 「一致」的判定：去掉标点空格后相同；或与规则读音相同（连音、鼻音化）；或只差首尔话已合并的 ㅐ/ㅔ、紧音化。 */
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const ROOT = path.resolve(__dirname, '..');
-const W = {}; W.window = W; vm.createContext(W);
-for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/persona.js', 'data/tests.js', 'js/hangul.js', 'js/core.js'])
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'web', f), 'utf8'), W, { filename: f });
-const H = W.KOHangul, C = W.KOCore, LESSONS = W.KO_LESSONS;
+const fs = require('fs'), path = require('path');
+const { W, H, ROOT, hang, said, same, cer, collapse, TENSE } = require('./asr-judge');
+const C = W.KOCore, LESSONS = W.KO_LESSONS;
 const RAW = path.join(__dirname, 'asr-raw.json');
 if (!fs.existsSync(RAW)) { console.log('没有 tools/asr-raw.json：先运行 tools/audio-asr.py'); process.exit(2); }
 const raw = JSON.parse(fs.readFileSync(RAW, 'utf8'));
@@ -34,35 +31,6 @@ for (const L of LESSONS) for (const steps of Object.values(L.stages)) for (const
   (s.set || []).forEach(it => { if (it.t !== 'listen' && it.t !== 'read' && it.t !== 'build') addR(it.ko); addR(it.play); });
 }
 
-const hang = s => String(s || '').replace(/[^가-힣]/g, '');
-const said = s => H.pronounce(s).map(d => H.compose(d.cho, d.jung, d.jong)).join('');
-const TENSE = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
-const loose = s => H.syllables(s).map(x => { const d = H.decompose(x); return H.compose(TENSE[d.cho] || d.cho, ({ 'ㅐ': 'ㅔ', 'ㅒ': 'ㅖ', 'ㅙ': 'ㅞ', 'ㅚ': 'ㅞ' })[d.jung] || d.jung, d.jong); }).join('');
-function collapse(t, a) { // whisper 有时把同一个词重复几遍（「김치 김치」）：按一遍算
-  if (t && a.length > t.length && a.length % t.length === 0 && a === t.repeat(a.length / t.length)) return t;
-  return a;
-}
-/* ASR 有时用拉丁字母或数字写（피아노 → Piano、십만 → 10만）：按罗马音 / 汉字数词读法比 */
-const SINO = { 0: '영', 1: '일', 2: '이', 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠', 8: '팔', 9: '구', 10: '십' }, NATIVE = { 1: '한', 2: '두', 3: '세', 4: '네' };
-function digitsAlt(a) { return [String(a).replace(/\d+/g, d => SINO[+d] || d), String(a).replace(/\d+/g, d => NATIVE[+d] || SINO[+d] || d)]; }
-function latinSame(t, a) { const l = String(a || '').toLowerCase().replace(/[^a-z]/g, ''); return l.length >= 2 && !/[가-힣]/.test(a) && l === H.romanize(hang(t)).replace(/[^a-z]/g, ''); }
-function same(t, a) {
-  if (/kk/i.test(a || '')) a = String(a).replace(/k\s*k/ig, '케이케이'); // 케이케이 = kk，ASR 常直接写成 KK
-  if (latinSame(t, a)) return true;
-  if (/\d/.test(a || '')) { if (digitsAlt(a).some(x => x !== a && same(t, x))) return true; }
-  t = hang(t); a = collapse(t, hang(a)); if (!a) return false;
-  if (t === a) return true;
-  const st = said(t), sa = said(a);
-  return st === sa || loose(st) === loose(sa) || loose(t) === loose(a);
-}
-const jamo = s => H.syllables(hang(s)).map(x => { const d = H.decompose(x); return d.cho + d.jung + (d.jong || ''); }).join('');
-function cer(t, a) { // 字母级编辑距离 / 目标长度
-  a = collapse(hang(t), hang(a));
-  const x = Array.from(jamo(t)), y = Array.from(jamo(a)), dp = Array.from({ length: x.length + 1 }, (_, i) => [i].concat(Array(y.length).fill(0)));
-  for (let j = 1; j <= y.length; j++) dp[0][j] = j;
-  for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
-  return x.length ? dp[x.length][y.length] / x.length : 1;
-}
 const P = x => Math.round(x * 100) + '%';
 
 const cat = { real: [], distract: [], mono: [] };
@@ -101,9 +69,36 @@ const snap = cat.distract.filter(e => e.snapNear).length, okD = cat.distract.fil
 const garb = rows.map(r => r).filter(r => !/[가-힣]/.test(r.asr || ''));
 const garbMulti = cat.real.concat(cat.distract).filter(e => e.garbage);
 
+// ── 第 4 轮：可疑音频自动修复结果（tools/audio-fix.js）——放在报告最前面 ──
+const FIXR = path.join(__dirname, 'audio-fix-result.json'), OVRP = path.join(__dirname, 'audio-overrides.json');
+const OVR = fs.existsSync(OVRP) ? JSON.parse(fs.readFileSync(OVRP, 'utf8')) : {};
+function fixSection() {
+  if (!fs.existsSync(FIXR)) return [];
+  const res = JSON.parse(fs.readFileSync(FIXR, 'utf8')), A = W.KO_AUDIO || {};
+  const left = res.filter(r => !r.fixed), fixedN = res.filter(r => r.fixed).length, noise = res.filter(r => r.unchanged).length;
+  const where = t => { // 这个词在课件里怎么用：仍可疑的不当听音 / 听写题干（validate.js 检查）
+    const uses = new Set();
+    for (const L of LESSONS) for (const steps of Object.values(L.stages)) for (const st of steps) (st.set || []).forEach(it => { if (it.ko === t) uses.add('L' + L.no + ' ' + it.t); });
+    return [...uses].join('、') || '—';
+  };
+  const out = ['## 0. 第 4 轮：可疑音频的自动修复（先看这里）', '',
+    `第 3 轮「small 和 base 两个模型都差得多」的真词/整句共 **${res.length} 条**。对每条试了最多 7 种生成方式（原声加句号、原声 -25% 更慢、男声 InJoon、男声加句号、原声正常语速、InJoon 更慢、男声 Hyunsu），每种都用两个模型重新识别，选**偏好顺序里第一个两个模型都识别一致的**（\`tools/audio-fix.js\` → \`tools/audio-overrides.json\` → \`gen-audio.py\` 按它生成）。`, '',
+    `- **两个模型都一致：${fixedN} 条**（其中 ${noise} 条原音频不变：同一个文件再识别一次就一致，说明第一次是 ASR 误报）。`,
+    `- **只有一个模型一致（部分修复，已换成那一版）：${res.filter(r => r.partly).length} 条**：${res.filter(r => r.partly).map(r => r.text).join('、') || '无'}。`,
+    `- **试遍 7 种都不一致（保留原音频）：${res.filter(r => !r.fixed && !r.partly).length} 条**：${res.filter(r => !r.fixed && !r.partly).map(r => r.text).join('、') || '无'}。`, '',
+    '**仍有问题的条目和处理**（它们写进 `web/data/audio-manifest.js` 的 `suspect`：引擎不拿它们出听音 / 听写题，`validate.js` 检查课件里也没有；它们排在 `web/audio-check.html` 抽听清单最前面）：', '',
+    '| 文本 | 状态 | 各版本识别（small / base） | 课件里怎么用 |', '|---|---|---|---|'];
+  left.forEach(r => out.push(`| ${r.text} | ${r.partly ? '部分（' + r.pick + '）' : '未修复'} | ${r.tries.map(t => t.tag + '：' + (t.small || '（空）') + ' / ' + (t.base || '（空）')).join('；')} | ${where(r.text)} |`));
+  out.push('', '读法：지구、직업 在 3 种声音下都被识别成「치고」，싸다 都被识别成「사다」——三种声音一致，更像是 ASR 对「词首平音带气」「紧音」的系统性偏差，而不是某个声音读错；但 AI 判断不了，所以按「可疑」处理，等人耳确认（audio-check.html）。', '',
+    '| 文本 | 结果 | 选用 |', '|---|---|---|');
+  res.filter(r => r.fixed).forEach(r => out.push(`| ${r.text} | ✓ 两个模型一致 | ${r.pick} |`));
+  out.push('', '注意：多试几个版本、挑 ASR 认得出的那个，本身有选择偏差——「ASR 一致」只说明没有明显读错，不说明发音地道；而且部分词换成了男声（同一课里会出现两种声音）。', '');
+  return out;
+}
 const md = ['# 音频自动筛查（ASR 回环识别）', '',
-  `生成：\`/tmp/asrenv/bin/python tools/audio-asr.py ${MODEL}\` → \`node tools/audio-qa.js\`。识别模型：faster-whisper **${MODEL}**（离线、CPU、int8，language=ko，beam 5）。共 ${rows.length} 条 mp3（edge-tts ko-KR-SunHiNeural，-10% 语速）。`, '',
+  `生成：\`/tmp/asrenv/bin/python tools/audio-asr.py ${MODEL}\` → \`node tools/audio-qa.js\`。识别模型：faster-whisper **${MODEL}**（离线、CPU、int8，language=ko，beam 5）。共 ${rows.length} 条 mp3（edge-tts ko-KR-SunHiNeural，-10% 语速；第 4 轮有 ${Object.keys(OVR).length} 条按自动修复结果改用别的声音 / 语速 / 加句号，见第 0 节）。`, '',
   '> **这不是人耳验证。** 我（AI）听不了音频；这里用离线语音识别把每条 mp3 识别回文字，和目标文本比对，只用来**筛查异常**（例如某条音频是空的、读成了别的句子、某一类音整体出问题）。ASR 自带语言模型，会把「不是真词」的音节「纠正」成最像的真词；孤立单音节对 ASR 来说上下文太少，本来就识别不准。所以「不一致」≠「音频有错」，只有**多数条目一致失败**或**真词/整句明显读错**才值得怀疑音频本身。', '',
+  ...fixSection(),
   '## 结论', '',
   `1. **课件里的真词和整句（${cat.real.length} 条）**：${MODEL} 模型 ${okR} 条识别一致（${P(okR / cat.real.length)}，按读音规则比对：连音、鼻音化、ㅐ/ㅔ 合并、紧音化都算一致），另有 ${nearR} 条只差 1 个字母左右（字母级差异 ≤ 25%）。` +
     (has2 ? `再用 ${MODEL2} 模型做第二意见：两个模型里至少一个识别一致的 ${okEither} 条（${P(okEither / cat.real.length)}）；**两个模型都差得多的 ${bothBad.length} 条**是最值得人工抽听的清单（第 1 节加粗）。` : `差得多的 ${badR.length} 条逐条列在第 1 节——这是最值得人工抽听的清单。`),
@@ -130,6 +125,6 @@ md.push('## 怎么复现', '', '```bash', 'python3 -m venv /tmp/asrenv && /tmp/a
   `/tmp/asrenv/bin/python tools/audio-asr.py ${MODEL2}      # 第二意见（base，约 9 分钟）`, 'node tools/audio-qa.js', '```', '');
 fs.writeFileSync(path.join(ROOT, 'docs', 'audio-qa.md'), md.join('\n'));
 fs.writeFileSync(path.join(ROOT, 'docs', 'audio-qa.json'), JSON.stringify({ model: MODEL, total: rows.length,
-  real: { n: cat.real.length, ok: okR, near: nearR, far: badR.map(e => ({ text: e.text, asr: e.asr, cer: +e.cer.toFixed(2) })), nearList: cat.real.filter(e => !e.ok && e.cer <= 0.25).map(e => ({ text: e.text, asr: e.asr })) },
+  real: { n: cat.real.length, ok: okR, near: nearR, far: badR.map(e => ({ text: e.text, asr: e.asr, cer: +e.cer.toFixed(2) })), suspects: bothBad.map(e => e.text), nearList: cat.real.filter(e => !e.ok && e.cer <= 0.25).map(e => ({ text: e.text, asr: e.asr })) },
   distract: { n: cat.distract.length, ok: okD, snapToTarget: snap }, mono: { n: cat.mono.length, ok: cat.mono.filter(e => e.ok).length, parts, byVowel: byV }, garbage: garb.map(r => ({ text: r.text, asr: r.asr })) }, null, 1));
 console.log(`真词/整句 ${okR}/${cat.real.length} 一致（+${nearR} 接近，${badR.length} 差异大）；干扰项 ${okD}/${cat.distract.length} 一致，${snap} 被纠正成目标真词；单音节 ${cat.mono.filter(e => e.ok).length}/${cat.mono.length}；非韩文输出 ${garb.length}（多音节 ${garbMulti.length}）`);

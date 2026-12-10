@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音频抽听 · 帮老师检查合成发音</title>
+<style>
+  :root { --bg: #f5f3ee; --card: #fff; --ink: #24212b; --muted: #6d6875; --line: #e4dfd6; --ok: #2e7d4f; --bad: #c0392b; --unsure: #b7791f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.35em; margin: .2em 0 .3em; }
+  .muted { color: var(--muted); font-size: .92em; }
+  .bar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .bar b { font-variant-numeric: tabular-nums; }
+  h2 { font-size: 1.05em; margin: 1.2em 0 .4em; }
+  .item { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+  .item.ok { border-color: var(--ok); } .item.bad { border-color: var(--bad); background: #fff5f4; } .item.unsure { border-color: var(--unsure); }
+  .ko { font-size: 1.35em; font-weight: 600; }
+  .rr { color: var(--muted); margin-left: .4em; }
+  .why { grid-column: 2 / 4; color: var(--muted); font-size: .85em; }
+  .note { grid-column: 1 / 4; width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: .9em; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 6px 10px; }
+  button.play { background: #eef3ff; border-color: #c9d6f5; min-width: 44px; }
+  .marks { display: flex; gap: 4px; }
+  .marks button.on[data-mark="ok"] { background: var(--ok); color: #fff; } .marks button.on[data-mark="bad"] { background: var(--bad); color: #fff; } .marks button.on[data-mark="unsure"] { background: var(--unsure); color: #fff; }
+  textarea { width: 100%; min-height: 160px; font: 13px/1.45 ui-monospace, monospace; padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
+  .primary { background: #24212b; color: #fff; border-color: #24212b; }
+  @media (max-width: 520px) { .item { grid-template-columns: auto 1fr; } .marks { grid-column: 1 / 3; } .marks button { flex: 1; } .why { grid-column: 1 / 3; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted"><a href="index.html">← 回课程目录</a></p>
+  <h1>🎧 音频抽听：帮老师检查合成发音</h1>
+  <p>课程里的发音是用 edge-tts 合成的。老师（AI）听不到声音，语音识别也证明不了单音节和非词读得对不对，所以请你用耳朵帮忙：每条点 <b>▶</b> 听一下，然后点 <b>✓ 听着对</b> / <b>✗ 不对</b> / <b>? 不确定</b>（✗ 时可以在下面写一句哪里不对，比如「听起来像 사다」）。结果自动保存在这台设备上；做完点最下面的 <b>「复制结果」</b> 发回来，老师就能据此重新生成或换词。</p>
+  <p class="muted">按优先级排好了：<b>先做 ①～③（约 24 条，2～3 分钟）就很有用</b>，④⑤ 有空再做。你还在学韩语，判断不准很正常——拿不准就点「?」。</p>
+  <div class="bar"><span>已听 <b id="cnt">0</b> / <span id="tot">0</span>　✓ <b id="nOk">0</b>　✗ <b id="nBad">0</b>　? <b id="nUnsure">0</b></span>
+    <button type="button" id="jumpExport">去复制结果 ↓</button></div>
+  <div id="list"></div>
+  <h2>复制结果</h2>
+  <p class="muted">点「复制结果」，粘贴到聊天里发给老师（也可以直接全选下面的文字复制）。</p>
+  <p><button type="button" class="primary" id="copyBtn">复制结果</button> <span id="copyMsg" class="muted"></span>　<button type="button" id="resetBtn">清空重来</button></p>
+  <textarea id="exportText" readonly></textarea>
+</main>
+<script src="data/audio-manifest.js"></script>
+<script src="data/words.js"></script>
+<script src="data/audio-check-list.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'koux12.audiocheck.v1';
+  var DATA = window.KO_AUDIO_CHECK || { groups: {}, items: [] }, ITEMS = DATA.items;
+  var state = {}; try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  var log = window.__acLog = [], audio = null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } refresh(); }
+  function el(tag, attrs) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { var v = attrs[k]; if (k === 'class') n.className = v; else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v); else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : v); });
+    (function add(list) { list.forEach(function (c) { if (c == null) return; if (Array.isArray(c)) add(c); else n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); })([].slice.call(arguments, 2));
+    return n;
+  }
+  function playFile(f) {
+    return new Promise(function (resolve) {
+      if (!audio) audio = new Audio();
+      audio.pause(); var done = false;
+      function fin(ok) { if (done) return; done = true; log.push({ file: f, ok: ok }); resolve(ok); }
+      audio.onended = function () { fin(true); }; audio.onerror = function () { fin(false); };
+      audio.src = 'audio/' + f;
+      var p = audio.play(); if (p && p.catch) p.catch(function () { fin(false); });
+      setTimeout(function () { fin(!audio.error); }, 4000);
+    });
+  }
+  function playItem(it) {
+    var fs = it.files || [it.file], i = 0;
+    (function next() { if (i >= fs.length) return; playFile(fs[i++]).then(function () { setTimeout(next, 350); }); })();
+  }
+  var list = document.getElementById('list'), lastGroup = null;
+  ITEMS.forEach(function (it) {
+    if (it.group !== lastGroup) { lastGroup = it.group; list.appendChild(el('h2', null, DATA.groups[it.group] || it.group)); }
+    var st = state[it.id] || {};
+    var marks = el('div', { class: 'marks' }, [['ok', '✓ 听着对'], ['bad', '✗ 不对'], ['unsure', '? 不确定']].map(function (m) {
+      return el('button', { type: 'button', 'data-mark': m[0], class: st.mark === m[0] ? 'on' : null, onclick: function () {
+        var s = state[it.id] = state[it.id] || {}; s.mark = s.mark === m[0] ? null : m[0]; s.at = Date.now();
+        [].forEach.call(marks.children, function (b) { b.classList.toggle('on', b.dataset.mark === s.mark); });
+        row.className = 'item' + (s.mark ? ' ' + s.mark : ''); save();
+      } }, m[1]);
+    }));
+    var note = el('input', { class: 'note', type: 'text', placeholder: '（可选）哪里不对？例如「听起来像 사다」', value: st.note || '', oninput: function (ev) { var s = state[it.id] = state[it.id] || {}; s.note = ev.target.value; save(); } });
+    var row = el('div', { class: 'item' + (st.mark ? ' ' + st.mark : ''), 'data-id': it.id, 'data-group': it.group },
+      el('button', { class: 'play', type: 'button', title: '播放', onclick: function () { playItem(it); } }, '▶'),
+      el('div', null, el('span', { class: 'ko' }, it.text), el('span', { class: 'rr' }, it.rr), it.zh ? el('span', { class: 'rr' }, '· ' + it.zh) : null),
+      marks, el('div', { class: 'why' }, it.why || ''), note);
+    list.appendChild(row);
+  });
+  function exportText() {
+    var n = { ok: 0, bad: 0, unsure: 0 }, lines = [], okList = [];
+    ITEMS.forEach(function (it) { var s = state[it.id]; if (!s || !s.mark) return; n[s.mark]++;
+      if (s.mark === 'ok') okList.push(it.text); else lines.push((s.mark === 'bad' ? '✗ ' : '? ') + it.text + ' [' + it.rr + '] ' + (it.files || [it.file]).join(',') + (s.note ? ' 备注：' + s.note : '') + '（' + it.group + '）'); });
+    var done = n.ok + n.bad + n.unsure, d = new Date();
+    return ['韩语课程 · 音频抽听结果（' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '）',
+      '已听 ' + done + ' / ' + ITEMS.length + '：✓ ' + n.ok + '　✗ ' + n.bad + '　? ' + n.unsure + '　声音版本：' + ((window.KO_AUDIO || {}).voice || '')]
+      .concat(lines.length ? ['— 有问题 / 不确定 —'].concat(lines) : ['（没有标 ✗ 或 ? 的条目）'])
+      .concat(okList.length ? ['— 听着对 —', okList.join('、')] : []).join('\n');
+  }
+  function refresh() {
+    var n = { ok: 0, bad: 0, unsure: 0 }; ITEMS.forEach(function (it) { var s = state[it.id]; if (s && s.mark) n[s.mark]++; });
+    document.getElementById('cnt').textContent = n.ok + n.bad + n.unsure; document.getElementById('tot').textContent = ITEMS.length;
+    document.getElementById('nOk').textContent = n.ok; document.getElementById('nBad').textContent = n.bad; document.getElementById('nUnsure').textContent = n.unsure;
+    document.getElementById('exportText').value = exportText();
+  }
+  document.getElementById('jumpExport').onclick = function () { document.getElementById('copyBtn').scrollIntoView({ behavior: 'smooth' }); };
+  document.getElementById('copyBtn').onclick = function () {
+    var t = exportText(), ta = document.getElementById('exportText'), msg = document.getElementById('copyMsg');
+    ta.value = t; window.__acCopied = t;
+    function fallback() { ta.focus(); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { } msg.textContent = ok ? '已复制 ✓' : '自动复制失败：请长按 / 全选下面的文字手动复制'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { msg.textContent = '已复制 ✓'; }, fallback); else fallback();
+  };
+  document.getElementById('resetBtn').onclick = function () { if (!confirm('清空所有标记？')) return; state = {}; save(); location.reload(); };
+  window.__ac = { items: ITEMS.length, exportText: exportText, state: function () { return state; } };
+  refresh();
+})();
+</script>
+</body>
+</html>

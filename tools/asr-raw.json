@@ -24270,5 +24270,325 @@
 "asr": "후리",
 "pad": 0.6,
 "cfg": 2
+},
+"small|f7e0337f44.mp3": {
+"text": "교수",
+"file": "f7e0337f44.mp3",
+"model": "small",
+"asr": "교수",
+"pad": 0.6,
+"cfg": 2
+},
+"small|a50d3278da.mp3": {
+"text": "돼지",
+"file": "a50d3278da.mp3",
+"model": "small",
+"asr": ",",
+"pad": 0.6,
+"cfg": 2
+},
+"small|9d5aba1564.mp3": {
+"text": "두부",
+"file": "9d5aba1564.mp3",
+"model": "small",
+"asr": "2,",
+"pad": 0.6,
+"cfg": 2
+},
+"small|acd3e1000e.mp3": {
+"text": "사자",
+"file": "acd3e1000e.mp3",
+"model": "small",
+"asr": "You ante",
+"pad": 0.6,
+"cfg": 2
+},
+"small|e774e69109.mp3": {
+"text": "소녀",
+"file": "e774e69109.mp3",
+"model": "small",
+"asr": "소녀",
+"pad": 0.6,
+"cfg": 2
+},
+"small|cbb37c4041.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "cbb37c4041.mp3",
+"model": "small",
+"asr": "그저, 그저.",
+"pad": 0.6,
+"cfg": 2
+},
+"small|8364d32b94.mp3": {
+"text": "어디",
+"file": "8364d32b94.mp3",
+"model": "small",
+"asr": "어디",
+"pad": 0.6,
+"cfg": 2
+},
+"small|910bce73c1.mp3": {
+"text": "여자",
+"file": "910bce73c1.mp3",
+"model": "small",
+"asr": "여자",
+"pad": 0.6,
+"cfg": 2
+},
+"small|ad11903cf2.mp3": {
+"text": "오후",
+"file": "ad11903cf2.mp3",
+"model": "small",
+"asr": "오토",
+"pad": 0.6,
+"cfg": 2
+},
+"small|c426d585f7.mp3": {
+"text": "옷이",
+"file": "c426d585f7.mp3",
+"model": "small",
+"asr": "오시",
+"pad": 0.6,
+"cfg": 2
+},
+"small|2349192c4e.mp3": {
+"text": "요리",
+"file": "2349192c4e.mp3",
+"model": "small",
+"asr": "요리",
+"pad": 0.6,
+"cfg": 2
+},
+"small|b4426d3a4e.mp3": {
+"text": "웨이터",
+"file": "b4426d3a4e.mp3",
+"model": "small",
+"asr": "웨이터",
+"pad": 0.6,
+"cfg": 2
+},
+"small|bfc83d6f4c.mp3": {
+"text": "작년",
+"file": "bfc83d6f4c.mp3",
+"model": "small",
+"asr": "작년...",
+"pad": 0.6,
+"cfg": 2
+},
+"small|9828ea48fd.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "9828ea48fd.mp3",
+"model": "small",
+"asr": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"pad": 0.6,
+"cfg": 2
+},
+"small|475fb51b26.mp3": {
+"text": "주스",
+"file": "475fb51b26.mp3",
+"model": "small",
+"asr": "주스",
+"pad": 0.6,
+"cfg": 2
+},
+"small|cf2093f1b7.mp3": {
+"text": "지구",
+"file": "cf2093f1b7.mp3",
+"model": "small",
+"asr": "지구",
+"pad": 0.6,
+"cfg": 2
+},
+"base|f7e0337f44.mp3": {
+"text": "교수",
+"file": "f7e0337f44.mp3",
+"model": "base",
+"asr": "교수",
+"pad": 0.6,
+"cfg": 2
+},
+"base|a50d3278da.mp3": {
+"text": "돼지",
+"file": "a50d3278da.mp3",
+"model": "base",
+"asr": "되지",
+"pad": 0.6,
+"cfg": 2
+},
+"base|9d5aba1564.mp3": {
+"text": "두부",
+"file": "9d5aba1564.mp3",
+"model": "base",
+"asr": "2po",
+"pad": 0.6,
+"cfg": 2
+},
+"base|acd3e1000e.mp3": {
+"text": "사자",
+"file": "acd3e1000e.mp3",
+"model": "base",
+"asr": "사자",
+"pad": 0.6,
+"cfg": 2
+},
+"base|e774e69109.mp3": {
+"text": "소녀",
+"file": "e774e69109.mp3",
+"model": "base",
+"asr": "소녀",
+"pad": 0.6,
+"cfg": 2
+},
+"base|cbb37c4041.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "cbb37c4041.mp3",
+"model": "base",
+"asr": "안녕하세요. 처음 뵙겠습니다.",
+"pad": 0.6,
+"cfg": 2
+},
+"base|8364d32b94.mp3": {
+"text": "어디",
+"file": "8364d32b94.mp3",
+"model": "base",
+"asr": "어디?",
+"pad": 0.6,
+"cfg": 2
+},
+"base|910bce73c1.mp3": {
+"text": "여자",
+"file": "910bce73c1.mp3",
+"model": "base",
+"asr": "여자",
+"pad": 0.6,
+"cfg": 2
+},
+"base|ad11903cf2.mp3": {
+"text": "오후",
+"file": "ad11903cf2.mp3",
+"model": "base",
+"asr": "오후",
+"pad": 0.6,
+"cfg": 2
+},
+"base|c426d585f7.mp3": {
+"text": "옷이",
+"file": "c426d585f7.mp3",
+"model": "base",
+"asr": "옷이.",
+"pad": 0.6,
+"cfg": 2
+},
+"base|2349192c4e.mp3": {
+"text": "요리",
+"file": "2349192c4e.mp3",
+"model": "base",
+"asr": "요리",
+"pad": 0.6,
+"cfg": 2
+},
+"base|b4426d3a4e.mp3": {
+"text": "웨이터",
+"file": "b4426d3a4e.mp3",
+"model": "base",
+"asr": "",
+"pad": 0.6,
+"cfg": 2
+},
+"base|bfc83d6f4c.mp3": {
+"text": "작년",
+"file": "bfc83d6f4c.mp3",
+"model": "base",
+"asr": "작년",
+"pad": 0.6,
+"cfg": 2
+},
+"base|9828ea48fd.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "9828ea48fd.mp3",
+"model": "base",
+"asr": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"pad": 0.6,
+"cfg": 2
+},
+"base|475fb51b26.mp3": {
+"text": "주스",
+"file": "475fb51b26.mp3",
+"model": "base",
+"asr": "주스",
+"pad": 0.6,
+"cfg": 2
+},
+"base|cf2093f1b7.mp3": {
+"text": "지구",
+"file": "cf2093f1b7.mp3",
+"model": "base",
+"asr": "치구",
+"pad": 0.6,
+"cfg": 2
+},
+"small|30a5db87b2.mp3": {
+"text": "두부",
+"file": "30a5db87b2.mp3",
+"model": "small",
+"asr": "두부",
+"pad": 0.6,
+"cfg": 2
+},
+"small|5a27a1a807.mp3": {
+"text": "사따",
+"file": "5a27a1a807.mp3",
+"model": "small",
+"asr": "샀다.",
+"pad": 0.6,
+"cfg": 2
+},
+"small|fbd7e6fd12.mp3": {
+"text": "사타",
+"file": "fbd7e6fd12.mp3",
+"model": "small",
+"asr": "차타.",
+"pad": 0.6,
+"cfg": 2
+},
+"small|1cbe0ad5a4.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "1cbe0ad5a4.mp3",
+"model": "small",
+"asr": "안녕하세요. 안녕하세요.",
+"pad": 0.6,
+"cfg": 2
+},
+"base|30a5db87b2.mp3": {
+"text": "두부",
+"file": "30a5db87b2.mp3",
+"model": "base",
+"asr": "두부 up!",
+"pad": 0.6,
+"cfg": 2
+},
+"base|5a27a1a807.mp3": {
+"text": "사따",
+"file": "5a27a1a807.mp3",
+"model": "base",
+"asr": "찾다.",
+"pad": 0.6,
+"cfg": 2
+},
+"base|fbd7e6fd12.mp3": {
+"text": "사타",
+"file": "fbd7e6fd12.mp3",
+"model": "base",
+"asr": "샀다.",
+"pad": 0.6,
+"cfg": 2
+},
+"base|1cbe0ad5a4.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "1cbe0ad5a4.mp3",
+"model": "base",
+"asr": "안녕하세요? 처음 뵙겠습니다",
+"pad": 0.6,
+"cfg": 2
 }
 }

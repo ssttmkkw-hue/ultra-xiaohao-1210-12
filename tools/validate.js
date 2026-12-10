@@ -15,6 +15,8 @@
  *   第 3 轮新增：每课核心卡 3～5 个（存在、字母已学、能出复习题），全课程复习卡总量 ≤ 70；
  *            入学小测（AX / ABX 听辨题答案和音一致、认读题答案 = 规则转写）；结业测验（音节池能出 4 选项、三元组是最小对立、
  *            读音题答案 = 规则推出的读音、自我介绍题标准答案能通过判分）；自由书写判分、提问 → 规则卡匹配、复习积压保护的固定用例。
+ *   第 4 轮新增：自动修复后仍可疑的音频不当听音/听写题干；会被播放的最小对立（对比卡、结业 B、入学小测）只用真词/常见音节；
+ *            热身复习听音题不出非词干扰项；入学小测「跳过」只在听辨 + 认读全对时出现。
  * 白名单（显式说明，不算警告）：
  *   say/hook 步骤带 preview: true —— 预告下节课内容，允许出现未学字母（只校验罗马音标注）
  *   题目带 why: '…' —— 干扰项不针对已知易混点，但出题意图已写明（例如第一题建立信心、考字形）
@@ -24,7 +26,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const W = {}; W.window = W; vm.createContext(W);
-for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/persona.js', 'data/tests.js', 'js/hangul.js', 'js/core.js'])
+for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/persona.js', 'data/tests.js', 'data/audio-manifest.js', 'js/hangul.js', 'js/core.js'])
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'web', f), 'utf8'), W, { filename: f });
 const H = W.KOHangul, C = W.KOCore, LET = W.KO_LETTERS, WORDS = W.KO_WORDS, LESSONS = W.KO_LESSONS, CON = W.KO_CONTRASTS, CH = W.KO_CHUNKS, P = W.KO_PERSONA, JONG = W.KO_JONG, RULES = W.KO_RULES;
 const PLACE = W.KO_PLACEMENT, EXIT = W.KO_EXIT;
@@ -51,6 +53,8 @@ if (SELFTEST) {
   inj('核心卡太多', () => { LESSONS[1].core = ['어머니', '너무', '나라', '나무', '머리', '우리']; });
   inj('入学小测 AX 答案错', () => { PLACE.listen[2].ans = '不一样'; });
   inj('结业读音题答案错', () => { EXIT.said[2].ans = '[입니다]'; EXIT.said[2].opts[1] = '[입니다]'; });
+  inj('可疑音频当听音题干', () => { LESSONS[4].stages.quiz[1].set.push({ t: 'listen', ko: '싸다', opts: ['사다', '싸다'] }); });
+  inj('对比卡播放非词', () => { CON['wa-wo'].pairs.push(['과', '궈']); });
 }
 const err = (where, msg) => errors.push(`✗ [${where}] ${msg}`);
 const warn = (where, msg) => warns.push(`! [${where}] ${msg}`);
@@ -286,6 +290,13 @@ PLACE.listen.concat(PLACE.read).forEach(it => {
   check(r2.tags['eo-o'] === 2 && r2.plan.L1 === 'normal' && r2.focus.includes('L1') && r2.wrongs.some(x => x.ko === '어'), 'scorePlacement', 'ㅓ/ㅗ 错 → L1 重点、预置「어」：' + JSON.stringify(r2));
   const r3 = C.scorePlacement(rec(() => true), all, true);
   check(r3.plan.L1 === 'skip' && r3.plan.L2 === 'skip' && r3.plan.L9 === 'skip', 'scorePlacement', '全对 → 建议跳过 L1/L2/L9：' + JSON.stringify(r3.plan));
+  // 第 4 轮：「跳过」保守——听辨错 1 题（不相关的 ㅕ/ㅛ）或认读错 1 题，都不再建议跳过任何课，最多快速版
+  const r4 = C.scorePlacement(rec(it => it.tag !== 'yeo-yo'), all, true);
+  check(!Object.values(r4.plan).includes('skip') && r4.plan.L1 === 'compress' && r4.plan.L2 === 'compress' && r4.plan.L9 === 'normal', 'scorePlacement', '听辨错 1 题 → 不建议跳过（L1/L2 快速版、L9 完整）：' + JSON.stringify(r4.plan));
+  const r5 = C.scorePlacement(rec(it => it.id !== 'R6'), all, true);
+  check(!Object.values(r5.plan).includes('skip'), 'scorePlacement', '认读错 1 题 → 不建议跳过：' + JSON.stringify(r5.plan));
+  const r6 = C.scorePlacement(rec(() => true).filter(r => r.id !== 'R3'), all, true);
+  check(!Object.values(r6.plan).includes('skip'), 'scorePlacement', '认读少做 1 题 → 不建议跳过：' + JSON.stringify(r6.plan));
 })();
 
 // ── 第 3 轮：结业测验 ──
@@ -320,6 +331,23 @@ EXIT.said.forEach(x => { const w = 'exit.said.' + x.ko, said = '[' + H.pronounce
 (() => { const r = C.scoreExit([{ sec: 'A', ok: false, tag: 'eo-o', tags: ['eo-o', 'lax-asp'] }, { sec: 'A', ok: false, tag: 'other' }, { sec: 'B', ok: true }, { sec: 'C', ok: true }, { sec: 'D', ok: true }], EXIT);
   check(JSON.stringify(r.tags) === '{"eo-o":1}' && !r.sections.A.pass && r.sections.B.pass && !r.pass, 'scoreExit', '弱项只按实际错项的易混点计（不算其他干扰项、不算「其他」）：' + JSON.stringify(r.tags)); })();
 
+// ── 第 4 轮：音频风险 ──
+// ① 自动修复后仍可疑的音频（manifest.suspect）不能当听音 / 听写题的题干（只能靠耳朵答的题）
+const SUSPECT = (W.KO_AUDIO && W.KO_AUDIO.suspect) || [];
+for (const L of LESSONS) for (const [st, steps] of Object.entries(L.stages)) steps.forEach((s0, i) => (s0.set || []).forEach((it, j) => {
+  if (it.t === 'listen' || it.t === 'type') check(!SUSPECT.includes(it.ko), `L${L.no}.${st}[${i}].${j}`, `「${it.ko}」的音频自动修复后仍可疑（docs/audio-qa.md 第 0 节），不能当${it.t === 'listen' ? '听音' : '听写'}题的题干`);
+}));
+// ② 会被播放的最小对立（对比卡交替播放、专项小练、复习卡、结业测验 B、入学小测）只用真词 / 常见音节
+Object.entries(CON).forEach(([k, c]) => { if (!c.same) c.pairs.forEach(p => p.forEach(x => check(C.okForListen(x), 'contrast.' + k, `「${x}」是非词 / 不常见音节，但对比卡会播放它（换成真词，或加进 words.js 的 KO_LEX）`))); });
+EXIT.listen.forEach(t => t.forEach(x => check(C.okForListen(x), 'exit.listen', `「${x}」是非词 / 不常见音节，结业测验 B 会播放它`)));
+PLACE.listen.forEach(it => (it.pair || it.seq || []).forEach(x => check(C.okForListen(x), 'placement.' + it.id, `「${x}」是非词 / 不常见音节，入学小测会播放它`)));
+// ③ KO_LEX 里的词用到的都是合法音节；运行时生成的听音题干扰项只用真词（固定种子抽查）
+(W.KO_LEX || []).forEach(w => check(H.syllables(w).every(H.isSyllable), 'KO_LEX', `「${w}」不是合法韩文`));
+(() => { let bad = 0; for (const L of LESSONS) for (let seed = 1; seed <= 5; seed++) { const rng = C.rngFrom(seed), al = C.allowedLetters(LESSONS, L.no);
+  const wb = Object.keys(WORDS).filter(w => WORDS[w].L < L.no).map(w => ({ ko: w, n: 1 }));
+  C.buildReview(wb, L.no, LESSONS, WORDS, rng, 3).forEach(it => { if (it.t === 'listen') it.opts.forEach(o => { if (o !== it.ko && !C.okForListen(o)) bad++; }); }); }
+  check(bad === 0, 'buildReview', `热身复习的听音题里出现了 ${bad} 个非词干扰项`); })();
+
 // ── 第 3 轮：提问命中收音 / 音变 → 附规则卡 ──
 [['한국어 为什么读 한구거？', 'rule:liaison'], ['감사합니다 的 합 怎么读', 'rule:nasal'], ['学校 학교 的收音是什么', 'jong:ㄱ'], ['什么是连音', 'rule:liaison'], ['ㅓ 和 ㅗ 怎么分', '']]
   .forEach(([q, want]) => { const got = C.ruleCardsFor(q, { jong: JONG }).map(x => x.kind + ':' + x.id); check(want ? got.includes(want) : !got.length, 'ruleCardsFor', `「${q}」应匹配 ${want || '（无）'}，实际 ${got.join(',') || '（无）'}`); });
@@ -339,7 +367,8 @@ if (SELFTEST) {
   const expect = { '例词罗马音错': /어머니.*rr=omoni/, '字母卡罗马音错': /letters\.ㅡ.*rr=u/, '例词超纲': /words\.바다.*第 2 课还没学/, '听音题缺正确答案': /正确答案 어 出现 0 次/,
     '组词题缺音节块': /音节块缺 무/, '看字选音罗马音撞车': /罗马音撞车/, '讲解文本罗马音错': /나（nah）/, '汉字字数不符': /家具類/, '对比卡不是最小对立': /어\/우 不是 eo-o/,
     '听音题选项同音': /게 和答案 개 读音相同/, '音变卡读音错': /입니다 读音写成 \[입니다\]/, '收音提前出现': /L7\.quiz.*반 用到未学字母 .*받침/, 'choice 答案不在选项里': /答案「안녕」在选项里出现 0 次/,
-    '核心卡太多': /L2\.core.*3～5 个，现在 6/, '入学小测 AX 答案错': /placement\.P3.*应为「一样」/, '结业读音题答案错': /exit\.said\.입니다.*答案写成 \[입니다\]/ };
+    '核心卡太多': /L2\.core.*3～5 个，现在 6/, '入学小测 AX 答案错': /placement\.P3.*应为「一样」/, '结业读音题答案错': /exit\.said\.입니다.*答案写成 \[입니다\]/,
+    '可疑音频当听音题干': /L5\.quiz.*싸다.*可疑/, '对比卡播放非词': /contrast\.wa-wo.*궈.*非词/ };
   const missed = injected.filter(n => !errors.some(e => expect[n].test(e)));
   console.log(`\n自测：注入 ${injected.length} 类错误，抓到 ${injected.length - missed.length} 类` + (missed.length ? '，漏掉：' + missed.join('、') : ''));
   process.exit(missed.length ? 1 : 0);

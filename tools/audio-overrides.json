@@ -1,0 +1,98 @@
+{
+ "교수": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "교수",
+  "why": "small + base 都一致"
+ },
+ "돼지": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "돼지",
+  "why": "small + base 都一致"
+ },
+ "두부": {
+  "voice": "ko-KR-HyunsuMultilingualNeural",
+  "rate": "-10%",
+  "say": "두부",
+  "why": "small + base 都一致"
+ },
+ "사자": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "사자",
+  "why": "small + base 都一致"
+ },
+ "소녀": {
+  "voice": "ko-KR-SunHiNeural",
+  "rate": "-10%",
+  "say": "소녀.",
+  "why": "small + base 都一致"
+ },
+ "안녕하세요. 처음 뵙겠습니다.": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-25%",
+  "say": "안녕하세요. 처음 뵙겠습니다.",
+  "why": "small + base 都一致"
+ },
+ "어디": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "어디",
+  "why": "small + base 都一致"
+ },
+ "여자": {
+  "voice": "ko-KR-SunHiNeural",
+  "rate": "-25%",
+  "say": "여자",
+  "why": "small + base 都一致"
+ },
+ "오후": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "오후.",
+  "why": "一个模型一致、另一个只差 1 个字母左右"
+ },
+ "옷이": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "옷이",
+  "why": "small + base 都一致"
+ },
+ "요리": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "요리.",
+  "why": "small + base 都一致"
+ },
+ "웨이터": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "웨이터",
+  "why": "small + base 都一致"
+ },
+ "작년": {
+  "voice": "ko-KR-InJoonNeural",
+  "rate": "-10%",
+  "say": "작년",
+  "why": "small + base 都一致"
+ },
+ "저는 한국 사람입니다. 잘 부탁드립니다.": {
+  "voice": "ko-KR-SunHiNeural",
+  "rate": "-25%",
+  "say": "저는 한국 사람입니다. 잘 부탁드립니다.",
+  "why": "small + base 都一致"
+ },
+ "주스": {
+  "voice": "ko-KR-SunHiNeural",
+  "rate": "-10%",
+  "say": "주스.",
+  "why": "small + base 都一致"
+ },
+ "지구": {
+  "voice": "ko-KR-SunHiNeural",
+  "rate": "-25%",
+  "say": "지구",
+  "why": "一个模型一致、另一个只差 1 个字母左右"
+ }
+}

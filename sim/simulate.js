@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 模拟 4 种学生走完第 1~12 课：node sim/simulate.js [每种学生人数=200] [输出=sim/report-3.md]
+/* 模拟 4 种学生走完第 1~12 课：node sim/simulate.js [每种学生人数=200] [输出=sim/report-4.md]
  * 第 3 轮：L12（이/가、이에요/예요）；第 7 节改为对比「第 2 轮全量卡 + 每次 30 张」和「第 3 轮核心卡 + 每日 20 张积压保护」；
  *          第 8 节：入学小测建议的「快速版」对 L2 用时 / 正确率的影响。
  * 第 2 轮：新增 L6~L11 的易混点参数（ㅕ/ㅛ、ㅘ/ㅝ、收音、音变、은/는…），choice 题型，以及「隔 1/3/7 天回来复习」的间隔重复场景（第 7 节）。
@@ -14,7 +14,7 @@ for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/pe
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'web', f), 'utf8'), W, { filename: f });
 const H = W.KOHangul, C = W.KOCore, LESSONS = W.KO_LESSONS, WORDS = W.KO_WORDS;
 const N = +process.argv[2] || 200;
-const OUT = process.argv[3] || path.join(__dirname, 'report-3.md');
+const OUT = process.argv[3] || path.join(__dirname, 'report-4.md');
 
 /* ───── 学生模型（假设） ─────
  * tagErr：遇到某类易混点时第一次答错的概率。base：其他原因（手滑、没认出字形）的错误率。

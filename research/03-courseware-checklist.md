@@ -119,6 +119,7 @@ tools/e2e.js 无头浏览器走完全部课
 | 整句 +20（问候、自我介绍） | `KO_CHUNKS` | 人工 | 自动：rr |
 | 开场动机 / 真实世界解锁 | 每课 `hook` / `unlock` | 人工 | 自动：每课都有；解锁词只用已学字母 |
 | 预生成音频 1,362 条（≈16 MB） | `web/audio/*.mp3` + `data/audio-manifest.js` | `tools/audio-list.js` 列清单 → `tools/gen-audio.py`（edge-tts ko-KR-SunHiNeural，-10% 语速） | 播放层：mp3 → speechSynthesis → 文字说明；e2e 删掉音频目录验证降级 |
+| （第 4 轮）可疑音频修复 + 抽听 | `tools/audio-overrides.json`、manifest 的 `suspect`、`web/data/audio-check-list.js` | `tools/audio-fix.js` / `audio-fix.py`（换声音 / 语速 / 加句号，两个 ASR 复筛）→ `gen-audio.py`；`tools/audio-check-list.js` 生成抽听清单 | `suspect` 不当听音 / 听写题干；会被播放的最小对立只用真词（`KO_LEX`）；抽听页 e2e：列出 / 播放 / 记录 / 导出 |
 | 复习卡（Leitner 5 盒） | 运行时 `store.srs` | 学完一课 / 跳课 / 第一次答错时生成 | 只用已学字母出题；e2e 检查到期时间更新 |
 
 validate 第 2 轮：0 警告（第 1 轮 12 条警告已逐条处理：预告文本加 `preview: true`、出题意图加 `why`，都会被计入「已说明的例外」），`--selftest` 注入 13 类错误全部抓到。

@@ -87,6 +87,15 @@
     return Object.keys(tags);
   }
 
+  /* 第 4 轮：这道题是不是「听平音/送气音」——合成音里词首平音本来就带气（ASR 把 51/155 个词首平音听成送气音），
+   * 这类题在界面上附「看音调 + 手背测气」提示和对比卡，答错不计入小测通过线（core.quiz）和结业测验 B 的通过线。 */
+  function isLaxAspListen(item) {
+    if (!item || (item.t !== 'listen' && !(item.t === 'choice' && (item.pair || item.seq)))) return false;
+    if (item.drill === 'lax-asp' || item.tag === 'lax-asp') return true;
+    var opts = item.opts || [];
+    return opts.some(function (o) { if (o === item.ko) return false; var d = H.diff(o, item.ko); return d && !d.lengthMismatch && d.cho && !d.jung && !d.jong && contrastFor(d.cho[0], d.cho[1]) === 'lax-asp'; });
+  }
+
   /* 生成易混淆的变体（自动出复习题、挑战题、减少选项时用） */
   var VSWAP = { 'ㅓ': ['ㅗ', 'ㅡ'], 'ㅗ': ['ㅓ', 'ㅜ'], 'ㅜ': ['ㅡ', 'ㅗ'], 'ㅡ': ['ㅜ', 'ㅓ'], 'ㅏ': ['ㅓ'], 'ㅣ': ['ㅡ'],
     'ㅕ': ['ㅛ', 'ㅓ'], 'ㅛ': ['ㅕ', 'ㅠ'], 'ㅠ': ['ㅛ', 'ㅜ'], 'ㅑ': ['ㅕ', 'ㅏ'], 'ㅐ': ['ㅏ'], 'ㅔ': ['ㅓ'],
@@ -110,6 +119,42 @@
     // 去掉同音的变体（옷/옫、개/게……），否则听音题会有两个正确答案
     var said = H.romanize(ko);
     return out.filter(function (x, i) { return x !== ko && out.indexOf(x) === i && H.romanize(x) !== said && !sameSound(x, ko); });
+  }
+
+  /* 第 4 轮：真词判断（课件例词 / 整句 / KO_LEX 常见词）。听音题只播放题干，但干扰项也尽量用真词：
+   * ① 合成音读非词没人验证过（ASR 会把非词「纠正」成真词）；② 学生对比、复习时会去点干扰项的读音（错题本、对比卡）。
+   * 非词只留给「看字选罗马音」（read）题——那类题不播放干扰项。 */
+  var LEX = null;
+  function lexicon() {
+    if (LEX) return LEX; LEX = {};
+    var add = function (k) { LEX[String(k).replace(/[\s.?!,]/g, '')] = 1; };
+    [root.KO_WORDS, root.KO_CHUNKS].forEach(function (o) { Object.keys(o || {}).forEach(add); });
+    (root.KO_LEX || []).forEach(add);
+    return LEX;
+  }
+  function isReal(x) { return !!lexicon()[String(x || '').replace(/[\s.?!,]/g, '')]; }
+  /* 常见音节：真词里出现过的音节 + 字母卡/收音卡的示范音节 + 纯元音（ㅇ+元音）。뫄、궈、붜 这类不在里面 */
+  var SYL = null;
+  function commonSyl(x) {
+    if (!SYL) {
+      SYL = {}; Object.keys(lexicon()).forEach(function (w) { H.syllables(w).forEach(function (y) { SYL[y] = 1; }); });
+      [root.KO_LETTERS, root.KO_JONG].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { if (o[k].sample) SYL[o[k].sample] = 1; }); });
+    }
+    return !!SYL[x] || (H.decompose(x) && H.decompose(x).cho === 'ㅇ' && !H.decompose(x).jong);
+  }
+  /* 听音题可用的干扰项：多音节必须是真词；单音节必须是常见音节 */
+  function okForListen(x) { return H.syllables(x).length === 1 ? commonSyl(x) : isReal(x); }
+  /* 第 4 轮：自动修复后仍可疑的音频（data/audio-manifest.js 的 suspect）：不拿它们当听音 / 听写题的题干 */
+  function audioSuspect(x) { var A = root.KO_AUDIO; return !!(A && A.suspect && A.suspect.indexOf(String(x || '').trim()) >= 0); }
+  function realDistractors(ko, allowed) { return confusables(ko, allowed).filter(okForListen); }
+  /* 听音题的选项：真词干扰项够 1 个就出听音题（最多 max 个干扰项）；一个都没有 → 改成看字选罗马音（read），非词只在这里出现 */
+  function listenOrRead(ko, allowed, max, rng, extra) {
+    var reals = realDistractors(ko, allowed);
+    (extra || []).forEach(function (x) { if (x !== ko && reals.indexOf(x) < 0 && okForListen(x) && !sameSound(x, ko) && H.romanize(x) !== H.romanize(ko) && (!allowed || H.jamoSet(x).every(function (j) { return allowed[j]; }))) reals.push(x); });
+    if (reals.length) return { t: 'listen', opts: [ko].concat(shuffle(reals, rng).slice(0, max)) };
+    var ds = confusables(ko, allowed);
+    if (!ds.length) return null;
+    return { t: 'read', opts: [ko].concat(shuffle(ds, rng).slice(0, max)) };
   }
 
   /* 两个词读音是否相同：只差 ㅐ/ㅔ 这类首尔话已合并的元音 */
@@ -460,6 +505,7 @@
     if (e.recorded) return; e.recorded = true; e.firstOk = firstOk;
     var rec = { t: e.item.t, ko: e.item.ko, stage: this.set ? this.set.stage : '', mode: e.mode, ok: firstOk, tags: e.item.tags, requeue: !!e.isRequeue };
     if (e.item.id) { rec.id = e.item.id; rec.sec = e.item.sec; }
+    if (isLaxAspListen(e.item)) rec.laxAsp = true;
     if (extra) Object.assign(rec, extra);
     this.stats.items.push(rec);
     if (firstOk) this.stats.firstTry++; else this.stats.wrongFirst++;
@@ -525,12 +571,17 @@
       return { kind: 'say', stage: set.stage, lines: [this.say(set.mode === 'guided' ? 'guidedDone' : 'independentDone', { ok: okN, n: graded.length }) + weak], branch: 'summary' };
     }
     if (set.mode !== 'quiz') return null;
-    var score = set.done.filter(function (d) { return d.firstOk; }).length, total = set.done.length, pass = score / total >= PASS;
+    var score = set.done.filter(function (d) { return d.firstOk; }).length, total = set.done.length;
     var wrong = set.done.filter(function (d) { return !d.firstOk; });
-    this.stats.quiz = { score: score, total: total, pass: pass, wrong: wrong.map(function (d) { return { t: d.item.t, ko: d.item.ko, tags: d.item.tags }; }) };
+    // 第 4 轮：平音/送气音听辨题（合成音的差别比真人小）答错不计入通过线——照样记错题、照样复习，只是不因此判「没过」
+    var excused = wrong.filter(function (d) { return isLaxAspListen(d.item); }).length;
+    var graded = total - excused, pass = graded <= 0 || score / graded >= PASS;
+    this.stats.quiz = { score: score, total: total, pass: pass, excused: excused, graded: graded, wrong: wrong.map(function (d) { return { t: d.item.t, ko: d.item.ko, tags: d.item.tags }; }) };
     if (this.lesson.exam) return null; // 入学小测 / 结业测验：不补救，结果页统一出报告
     var out = { kind: 'quizResult', stage: 'quiz', score: score, total: total, pass: pass, wrong: this.stats.quiz.wrong,
-      lines: [pass ? fill(P.quizPass, { score: score, total: total, comment: pickOne(P.quizPassComment, this.rng) }) : fill(P.quizFail, { score: score, total: total, need: Math.ceil(total * PASS) })] };
+      excused: excused,
+      lines: [(pass ? fill(P.quizPass, { score: score, total: total, comment: pickOne(P.quizPassComment, this.rng) }) : fill(P.quizFail, { score: score, total: total, need: Math.ceil(graded * PASS) }))
+        + (excused ? fill(P.laxAspExcused, { n: excused }) : '')] };
     if (pass) { this.event('quizPass'); return out; }
     this.event('quizFail');
     this.set = { stage: 'quiz', mode: 'guided', queue: wrong.map(function (d) { var x = self.prepareItem(d.item, 'guided'); x.isRemedial = true; return x; }), done: [], easy: false, requeued: {}, total: wrong.length, remedial: true };
@@ -552,9 +603,14 @@
     var self = this, allowed = this.ctx.allowedLetters || null;
     var words = Object.keys(this.ctx.words).filter(function (w) { return self.ctx.words[w].L === self.lesson.no; });
     words = shuffle(words, this.rng);
+    // 优先：有 ≥ 2 个真词干扰项的词出听音题；都没有 → 用非词干扰项出「看字选罗马音」（不播放干扰项）
     for (var i = 0; i < words.length; i++) {
-      var c = confusables(words[i], allowed);
-      if (c.length >= 3) return { t: 'listen', ko: words[i], opts: [words[i]].concat(shuffle(c, this.rng).slice(0, 3)), challenge: true };
+      var r = realDistractors(words[i], allowed);
+      if (r.length >= 2 && !audioSuspect(words[i])) return { t: 'listen', ko: words[i], opts: [words[i]].concat(shuffle(r, this.rng).slice(0, 3)), challenge: true };
+    }
+    for (var k = 0; k < words.length; k++) {
+      var c = confusables(words[k], allowed);
+      if (c.length >= 3) return { t: 'read', ko: words[k], opts: [words[k]].concat(shuffle(c, this.rng).slice(0, 3)), challenge: true };
     }
     return null;
   };
@@ -577,7 +633,8 @@
     var out = [];
     for (var i = 0; i < pool.length && out.length < n; i++) {
       var c = confusables(pool[i], allowed); if (c.length < 1) continue;
-      out.push({ t: i % 2 ? 'read' : 'listen', ko: pool[i], opts: [pool[i]].concat(shuffle(c, rng).slice(0, 2)), review: true });
+      var lr = i % 2 || audioSuspect(pool[i]) ? null : listenOrRead(pool[i], allowed, 2, rng);
+      out.push(lr ? { t: lr.t, ko: pool[i], opts: lr.opts, review: true } : { t: 'read', ko: pool[i], opts: [pool[i]].concat(shuffle(c, rng).slice(0, 2)), review: true });
     }
     return out;
   }
@@ -621,7 +678,11 @@
       var ds = confusables(ko, allowed);
       (extra || []).forEach(function (x) { if (x !== ko && ds.indexOf(x) < 0 && ok(x) && !sameSound(x, ko) && H.romanize(x) !== H.romanize(ko)) ds.push(x); });
       if (!ds.length) return null;
-      return { t: card.reps % 2 ? 'read' : 'listen', ko: ko, opts: shuffle([ko].concat(shuffle(ds, rng).slice(0, 2)), rng), srs: id, review: true };
+      if (!(card.reps % 2) && !audioSuspect(ko)) { // 听音：干扰项只用真词（单音节字母卡/收音卡的示范音节本身就是课件内容，算真）
+        var lr = listenOrRead(ko, allowed, 2, rng, extra);
+        if (lr && lr.t === 'listen') return { t: 'listen', ko: ko, opts: shuffle(lr.opts, rng), srs: id, review: true };
+      }
+      return { t: 'read', ko: ko, opts: shuffle([ko].concat(shuffle(ds, rng).slice(0, 2)), rng), srs: id, review: true };
     }
     function meaningOf(ko, zh, pool, zhOf) {
       var others = shuffle(pool.filter(function (k) { return k !== ko && zhOf(k) !== zh; }), rng).slice(0, 2).map(zhOf);
@@ -751,7 +812,8 @@
 
   /* ───────── 入学小测：听辨（不需要认识韩文）+ 认读（可选）→ 建议 + 预置易混点 ─────────
    * records：Runner.stats.items；items：小测题（带 sec / tag / lesson）。返回每个易混点的错误数、每课建议。 */
-  function scorePlacement(records, items, knowsJa) {
+  function scorePlacement(records, items, knowsJa, opts) {
+    opts = opts || { readTotal: items.filter(function (it) { return it.sec === 'read'; }).length, noCompress: ['L9', 'L10', 'L11', 'L12'] };
     var byKo = {}; items.forEach(function (it) { byKo[it.id] = it; });
     var tags = {}, tagN = {}, read = {}, readN = {}, wrongs = [];
     records.forEach(function (r) {
@@ -773,8 +835,20 @@
     set('L6', 'normal', tags['yeo-yo'] ? 'ㅕ/ㅛ 听辨有错：这课是重点' : '');
     if (readAll('L8') && ok('jong-nasal')) set('L8', 'compress', '带收音的词认读全对'); else set('L8', 'normal', tags['jong-nasal'] ? '收音 ㄴ/ㅁ/ㅇ 听辨有错：这课是重点' : '');
     if (readAll('L8')) set('L9', 'skip', '한국어 读对了（已经会连音）');
+    /* 第 4 轮：「跳过」改保守。每个易混点只有 1～2 题、阈值没校准，错判「跳过」的代价（漏掉一整课）远大于多上一课。
+     * 只有听辨全对 + 认读全对（6 题都做、都对）才保留「跳过」；否则最多「快速版」（没有新字母的课不能压缩 → 完整版）。 */
+    var listenN = 0, readTot = 0, readOk = 0;
+    Object.keys(tagN).forEach(function (t) { listenN += tagN[t]; });
+    Object.keys(readN).forEach(function (L) { readTot += readN[L]; readOk += read[L] || 0; });
+    var perfect = listenN > 0 && !Object.keys(tags).length && readTot >= (opts && opts.readTotal || readTot) && readTot > 0 && readOk === readTot;
+    Object.keys(plan).forEach(function (L) {
+      if (plan[L] !== 'skip' || perfect) return;
+      var canCompress = !(opts && opts.noCompress && opts.noCompress.indexOf(L) >= 0);
+      plan[L] = canCompress ? 'compress' : 'normal';
+      why[L] = why[L] + (canCompress ? '——但小测题很少，只有听辨和认读全对才建议跳过，先用快速版' : '——但小测题很少，只有听辨和认读全对才建议跳过');
+    });
     var focus = Object.keys(why).filter(function (L) { return /重点/.test(why[L]); });
-    return { tags: tags, tagN: tagN, read: read, readN: readN, plan: plan, why: why, focus: focus, wrongs: wrongs };
+    return { tags: tags, tagN: tagN, read: read, readN: readN, plan: plan, why: why, focus: focus, wrongs: wrongs, perfect: perfect };
   }
 
   /* ───────── 结业测验（research/00-curriculum.md 第 5 节的出口检查）─────────
@@ -799,9 +873,10 @@
   }
   function scoreExit(records, spec) {
     var sec = {}; ['A', 'B', 'C', 'D'].forEach(function (k) { sec[k] = { ok: 0, n: 0, wrong: [] }; });
-    records.forEach(function (r) { var k = r.sec; if (!sec[k]) return; sec[k].n++; if (r.ok) sec[k].ok++; else sec[k].wrong.push(r); });
+    records.forEach(function (r) { var k = r.sec; if (!sec[k]) return; sec[k].n++; if (r.ok) sec[k].ok++; else { sec[k].wrong.push(r); if (r.laxAsp) sec[k].excused = (sec[k].excused || 0) + 1; } });
     var need = spec.pass, out = {};
-    Object.keys(sec).forEach(function (k) { var x = sec[k]; out[k] = { ok: x.ok, n: x.n, pass: x.n ? x.ok / x.n >= need[k] : false, need: need[k], wrong: x.wrong }; });
+    // 平音/送气音听辨答错：照样算进弱项报告，但不计入 B 的通过线（合成音的这组差别比真人小）
+    Object.keys(sec).forEach(function (k) { var x = sec[k], ex = x.excused || 0, g = x.n - ex; out[k] = { ok: x.ok, n: x.n, excused: ex, pass: x.n ? (g <= 0 || x.ok / g >= need[k]) : false, need: need[k], wrong: x.wrong }; });
     // 弱项按「学生实际选的那个错项」诊断出的易混点算（不是这题所有干扰项的易混点）
     var tags = {}; records.forEach(function (r) { if (r.ok) return; var t = realTag(r.tag); if (t) tags[t] = (tags[t] || 0) + 1; });
     return { sections: out, tags: tags, pass: Object.keys(out).every(function (k) { return out[k].pass; }) };
@@ -830,7 +905,7 @@
 
   var api = { unknownKana: unknownKana, PASS: PASS, TAG_ZH: TAG_ZH, SAME_SOUND: SAME_SOUND, JONG_REP: JONG_REP, jongContrast: jongContrast, sameSound: sameSound,
     DAY: DAY, SRS_DAYS: SRS_DAYS, srsId: srsId, srsAdd: srsAdd, srsGrade: srsGrade, srsDue: srsDue, srsItem: srsItem, checkReply: checkReply, STAGES: STAGES, STAGE_NAMES: STAGE_NAMES, FAST_MS: FAST_MS, Runner: Runner, rngFrom: rngFrom, shuffle: shuffle, fill: fill,
-    itemTags: itemTags, confusables: confusables, diagnose: diagnose, contrastFor: contrastFor, buildReview: buildReview, allowedLetters: allowedLetters,
+    itemTags: itemTags, isLaxAspListen: isLaxAspListen, confusables: confusables, isReal: isReal, audioSuspect: audioSuspect, okForListen: okForListen, commonSyl: commonSyl, realDistractors: realDistractors, listenOrRead: listenOrRead, diagnose: diagnose, contrastFor: contrastFor, buildReview: buildReview, allowedLetters: allowedLetters,
     scriptedAnswer: scriptedAnswer, normalizeTyped: normalizeTyped, checkFree: checkFree, mistakeText: mistakeText,
     lessonCoreCards: lessonCoreCards, srsPlan: srsPlan, srsDefer: srsDefer, SRS_DAILY: SRS_DAILY, scorePlacement: scorePlacement, buildExit: buildExit, scoreExit: scoreExit, ruleCardsFor: ruleCardsFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

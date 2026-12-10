@@ -1,0 +1,2602 @@
+{
+"small|d3f2f45b38.mp3": {
+"text": "교수",
+"file": "d3f2f45b38.mp3",
+"model": "small",
+"asr": "교수",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "교수."
+},
+"small|7b7ae488f6.mp3": {
+"text": "교수",
+"file": "7b7ae488f6.mp3",
+"model": "small",
+"asr": "키우스",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "교수"
+},
+"small|f7e0337f44.mp3": {
+"text": "교수",
+"file": "f7e0337f44.mp3",
+"model": "small",
+"asr": "교수",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "교수"
+},
+"small|ce95b2a3f2.mp3": {
+"text": "교수",
+"file": "ce95b2a3f2.mp3",
+"model": "small",
+"asr": "교수",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "교수."
+},
+"small|080730dace.mp3": {
+"text": "교수",
+"file": "080730dace.mp3",
+"model": "small",
+"asr": "교수",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "교수"
+},
+"small|57d3aff698.mp3": {
+"text": "돼지",
+"file": "57d3aff698.mp3",
+"model": "small",
+"asr": "30",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "돼지."
+},
+"small|e8705bedbb.mp3": {
+"text": "돼지",
+"file": "e8705bedbb.mp3",
+"model": "small",
+"asr": "게지",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "돼지"
+},
+"small|a50d3278da.mp3": {
+"text": "돼지",
+"file": "a50d3278da.mp3",
+"model": "small",
+"asr": "돼지",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "돼지"
+},
+"small|bbb265f83e.mp3": {
+"text": "돼지",
+"file": "bbb265f83e.mp3",
+"model": "small",
+"asr": "돼지",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "돼지."
+},
+"small|775cd82d05.mp3": {
+"text": "돼지",
+"file": "775cd82d05.mp3",
+"model": "small",
+"asr": "퇴지",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "돼지"
+},
+"small|9d5aba1564.mp3": {
+"text": "두부",
+"file": "9d5aba1564.mp3",
+"model": "small",
+"asr": "두 2부",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "두부."
+},
+"small|87a25a8da2.mp3": {
+"text": "두부",
+"file": "87a25a8da2.mp3",
+"model": "small",
+"asr": "투부",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "두부"
+},
+"small|c103473ef4.mp3": {
+"text": "두부",
+"file": "c103473ef4.mp3",
+"model": "small",
+"asr": "투본",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "두부"
+},
+"small|45b2e4c1f3.mp3": {
+"text": "두부",
+"file": "45b2e4c1f3.mp3",
+"model": "small",
+"asr": "두 분",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "두부."
+},
+"small|ffb7134707.mp3": {
+"text": "두부",
+"file": "ffb7134707.mp3",
+"model": "small",
+"asr": "투포.",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "두부"
+},
+"small|037e05d728.mp3": {
+"text": "사자",
+"file": "037e05d728.mp3",
+"model": "small",
+"asr": "찾아.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "사자."
+},
+"small|f0fd485a3c.mp3": {
+"text": "사자",
+"file": "f0fd485a3c.mp3",
+"model": "small",
+"asr": "차자",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "사자"
+},
+"small|acd3e1000e.mp3": {
+"text": "사자",
+"file": "acd3e1000e.mp3",
+"model": "small",
+"asr": "사자",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "사자"
+},
+"small|5eb8c1b7c7.mp3": {
+"text": "사자",
+"file": "5eb8c1b7c7.mp3",
+"model": "small",
+"asr": "사자.",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "사자."
+},
+"small|5652e4527c.mp3": {
+"text": "사자",
+"file": "5652e4527c.mp3",
+"model": "small",
+"asr": "찾아.",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "사자"
+},
+"small|e774e69109.mp3": {
+"text": "소녀",
+"file": "e774e69109.mp3",
+"model": "small",
+"asr": "소녀",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "소녀."
+},
+"small|b71ded6d16.mp3": {
+"text": "소녀",
+"file": "b71ded6d16.mp3",
+"model": "small",
+"asr": "소녀",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "소녀"
+},
+"small|427fcac2d3.mp3": {
+"text": "소녀",
+"file": "427fcac2d3.mp3",
+"model": "small",
+"asr": "소녀",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "소녀"
+},
+"small|6e98024415.mp3": {
+"text": "소녀",
+"file": "6e98024415.mp3",
+"model": "small",
+"asr": "소녀",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "소녀."
+},
+"small|a61197ed37.mp3": {
+"text": "소녀",
+"file": "a61197ed37.mp3",
+"model": "small",
+"asr": "소�",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "소녀"
+},
+"small|f4afda2f77.mp3": {
+"text": "싸다",
+"file": "f4afda2f77.mp3",
+"model": "small",
+"asr": "SATA",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "싸다."
+},
+"small|1b62b5ec3a.mp3": {
+"text": "싸다",
+"file": "1b62b5ec3a.mp3",
+"model": "small",
+"asr": "",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "싸다"
+},
+"small|970fcbc546.mp3": {
+"text": "싸다",
+"file": "970fcbc546.mp3",
+"model": "small",
+"asr": "",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "싸다"
+},
+"small|699fd0a6f4.mp3": {
+"text": "싸다",
+"file": "699fd0a6f4.mp3",
+"model": "small",
+"asr": "이",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "싸다."
+},
+"small|b4f048ddce.mp3": {
+"text": "싸다",
+"file": "b4f048ddce.mp3",
+"model": "small",
+"asr": "스테이크",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "싸다"
+},
+"small|f35337f931.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "f35337f931.mp3",
+"model": "small",
+"asr": "안녕하세요 처음 � It's",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"small|26241136b4.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "26241136b4.mp3",
+"model": "small",
+"asr": "we me spe",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"small|08aff04e67.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "08aff04e67.mp3",
+"model": "small",
+"asr": "안녕하세요.? 처음",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"small|cbb37c4041.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "cbb37c4041.mp3",
+"model": "small",
+"asr": "안녕하세 처음 뵙겠습니다",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"small|9e7800a58a.mp3": {
+"text": "어디",
+"file": "9e7800a58a.mp3",
+"model": "small",
+"asr": "t t",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "어디."
+},
+"small|26574320e4.mp3": {
+"text": "어디",
+"file": "26574320e4.mp3",
+"model": "small",
+"asr": "",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "어디"
+},
+"small|8364d32b94.mp3": {
+"text": "어디",
+"file": "8364d32b94.mp3",
+"model": "small",
+"asr": "어디?",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "어디"
+},
+"small|4bb76deeaa.mp3": {
+"text": "어디",
+"file": "4bb76deeaa.mp3",
+"model": "small",
+"asr": "spe. D",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "어디."
+},
+"small|05cfd13dae.mp3": {
+"text": "어디",
+"file": "05cfd13dae.mp3",
+"model": "small",
+"asr": ". 어디.",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "어디"
+},
+"small|35907b7876.mp3": {
+"text": "여자",
+"file": "35907b7876.mp3",
+"model": "small",
+"asr": "on",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "여자."
+},
+"small|910bce73c1.mp3": {
+"text": "여자",
+"file": "910bce73c1.mp3",
+"model": "small",
+"asr": "1- spear. 여자.",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "여자"
+},
+"small|468228a0b2.mp3": {
+"text": "여자",
+"file": "468228a0b2.mp3",
+"model": "small",
+"asr": "여자",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "여자"
+},
+"small|7674ca5977.mp3": {
+"text": "여자",
+"file": "7674ca5977.mp3",
+"model": "small",
+"asr": "여자",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "여자."
+},
+"small|1ee8511839.mp3": {
+"text": "여자",
+"file": "1ee8511839.mp3",
+"model": "small",
+"asr": "여자",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "여자"
+},
+"small|985d5b643d.mp3": {
+"text": "오후",
+"file": "985d5b643d.mp3",
+"model": "small",
+"asr": "오픈",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "오후."
+},
+"small|0a57d5aa9c.mp3": {
+"text": "오후",
+"file": "0a57d5aa9c.mp3",
+"model": "small",
+"asr": "우fl",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "오후"
+},
+"small|08df2d483c.mp3": {
+"text": "오후",
+"file": "08df2d483c.mp3",
+"model": "small",
+"asr": "OK.",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "오후"
+},
+"small|ad11903cf2.mp3": {
+"text": "오후",
+"file": "ad11903cf2.mp3",
+"model": "small",
+"asr": "오우!",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "오후."
+},
+"small|532cd0f88c.mp3": {
+"text": "오후",
+"file": "532cd0f88c.mp3",
+"model": "small",
+"asr": "오토",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "오후"
+},
+"small|fa51ac825c.mp3": {
+"text": "옷이",
+"file": "fa51ac825c.mp3",
+"model": "small",
+"asr": "with, 우시",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "옷이."
+},
+"small|3e48b7fc8e.mp3": {
+"text": "옷이",
+"file": "3e48b7fc8e.mp3",
+"model": "small",
+"asr": "우시",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "옷이"
+},
+"small|c426d585f7.mp3": {
+"text": "옷이",
+"file": "c426d585f7.mp3",
+"model": "small",
+"asr": "오시",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "옷이"
+},
+"small|829bede4c7.mp3": {
+"text": "옷이",
+"file": "829bede4c7.mp3",
+"model": "small",
+"asr": "오시",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "옷이."
+},
+"small|f73996b3fc.mp3": {
+"text": "옷이",
+"file": "f73996b3fc.mp3",
+"model": "small",
+"asr": "우시",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "옷이"
+},
+"small|7e4cd9024f.mp3": {
+"text": "요리",
+"file": "7e4cd9024f.mp3",
+"model": "small",
+"asr": "유리",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "요리."
+},
+"small|bc33b09b08.mp3": {
+"text": "요리",
+"file": "bc33b09b08.mp3",
+"model": "small",
+"asr": "유리",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "요리"
+},
+"small|d6310b5d2e.mp3": {
+"text": "요리",
+"file": "d6310b5d2e.mp3",
+"model": "small",
+"asr": "요리",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "요리"
+},
+"small|2349192c4e.mp3": {
+"text": "요리",
+"file": "2349192c4e.mp3",
+"model": "small",
+"asr": "요리",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "요리."
+},
+"small|846afc1e82.mp3": {
+"text": "요리",
+"file": "846afc1e82.mp3",
+"model": "small",
+"asr": "요리",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "요리"
+},
+"small|15a0c640b1.mp3": {
+"text": "웨이터",
+"file": "15a0c640b1.mp3",
+"model": "small",
+"asr": "위터",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "웨이터."
+},
+"small|2421b34556.mp3": {
+"text": "웨이터",
+"file": "2421b34556.mp3",
+"model": "small",
+"asr": "웨이터",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "웨이터"
+},
+"small|b4426d3a4e.mp3": {
+"text": "웨이터",
+"file": "b4426d3a4e.mp3",
+"model": "small",
+"asr": "웨이터",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "웨이터"
+},
+"small|c2c5e77e95.mp3": {
+"text": "웨이터",
+"file": "c2c5e77e95.mp3",
+"model": "small",
+"asr": "Waiter",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "웨이터."
+},
+"small|ed793e35f2.mp3": {
+"text": "웨이터",
+"file": "ed793e35f2.mp3",
+"model": "small",
+"asr": "웨이터",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "웨이터"
+},
+"small|5c447db098.mp3": {
+"text": "작년",
+"file": "5c447db098.mp3",
+"model": "small",
+"asr": "장면",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "작년."
+},
+"small|322ff0b505.mp3": {
+"text": "작년",
+"file": "322ff0b505.mp3",
+"model": "small",
+"asr": "장면",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "작년"
+},
+"small|bfc83d6f4c.mp3": {
+"text": "작년",
+"file": "bfc83d6f4c.mp3",
+"model": "small",
+"asr": "작년",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "작년"
+},
+"small|f97680a9e3.mp3": {
+"text": "작년",
+"file": "f97680a9e3.mp3",
+"model": "small",
+"asr": "작년",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "작년."
+},
+"small|a7c948e4c0.mp3": {
+"text": "작년",
+"file": "a7c948e4c0.mp3",
+"model": "small",
+"asr": "장면",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "작년"
+},
+"small|47af8183cc.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "47af8183cc.mp3",
+"model": "small",
+"asr": "저는 김민수입니다. 반갑습니다.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"small|6a6cc9d764.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "6a6cc9d764.mp3",
+"model": "small",
+"asr": "저는 김민수입니다. 반갑습니다.",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"small|25ec73117f.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "25ec73117f.mp3",
+"model": "small",
+"asr": "저는 김민수입니다.",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"small|2a6fed4a53.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "2a6fed4a53.mp3",
+"model": "small",
+"asr": "저는 김민수입니다. 반갑습니다.",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"small|d886ab0981.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "d886ab0981.mp3",
+"model": "small",
+"asr": "저는 한국 사람입니다. 잘 부탁 of you.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"small|9828ea48fd.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "9828ea48fd.mp3",
+"model": "small",
+"asr": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"small|da9dfc0b68.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "da9dfc0b68.mp3",
+"model": "small",
+"asr": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"small|2a28ed7cc5.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "2a28ed7cc5.mp3",
+"model": "small",
+"asr": "저는 한국 사람",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"small|475fb51b26.mp3": {
+"text": "주스",
+"file": "475fb51b26.mp3",
+"model": "small",
+"asr": "주스",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "주스."
+},
+"small|16626e3ede.mp3": {
+"text": "주스",
+"file": "16626e3ede.mp3",
+"model": "small",
+"asr": "주,",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "주스"
+},
+"small|c3a573e482.mp3": {
+"text": "주스",
+"file": "c3a573e482.mp3",
+"model": "small",
+"asr": "쥬스",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "주스"
+},
+"small|8fb3a16da2.mp3": {
+"text": "주스",
+"file": "8fb3a16da2.mp3",
+"model": "small",
+"asr": "주스",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "주스."
+},
+"small|dd6a510a2e.mp3": {
+"text": "주스",
+"file": "dd6a510a2e.mp3",
+"model": "small",
+"asr": "쥬스",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "주스"
+},
+"small|97f7768113.mp3": {
+"text": "지구",
+"file": "97f7768113.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "지구."
+},
+"small|cf2093f1b7.mp3": {
+"text": "지구",
+"file": "cf2093f1b7.mp3",
+"model": "small",
+"asr": "지구",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "지구"
+},
+"small|cf2f424ff6.mp3": {
+"text": "지구",
+"file": "cf2f424ff6.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "지구"
+},
+"small|60086b4d8d.mp3": {
+"text": "지구",
+"file": "60086b4d8d.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "지구."
+},
+"small|57b5c455a8.mp3": {
+"text": "지구",
+"file": "57b5c455a8.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "지구"
+},
+"small|ccb3246850.mp3": {
+"text": "직업",
+"file": "ccb3246850.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "직업."
+},
+"small|20c914e580.mp3": {
+"text": "직업",
+"file": "20c914e580.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "직업"
+},
+"small|78564abc1a.mp3": {
+"text": "직업",
+"file": "78564abc1a.mp3",
+"model": "small",
+"asr": "2.",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "직업"
+},
+"small|8f91c60dc2.mp3": {
+"text": "직업",
+"file": "8f91c60dc2.mp3",
+"model": "small",
+"asr": "치곤",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "직업."
+},
+"small|413529b0ce.mp3": {
+"text": "직업",
+"file": "413529b0ce.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "직업"
+},
+"base|d3f2f45b38.mp3": {
+"text": "교수",
+"file": "d3f2f45b38.mp3",
+"model": "base",
+"asr": "2.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "교수."
+},
+"base|7b7ae488f6.mp3": {
+"text": "교수",
+"file": "7b7ae488f6.mp3",
+"model": "base",
+"asr": "교수",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "교수"
+},
+"base|f7e0337f44.mp3": {
+"text": "교수",
+"file": "f7e0337f44.mp3",
+"model": "base",
+"asr": "교수",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "교수"
+},
+"base|ce95b2a3f2.mp3": {
+"text": "교수",
+"file": "ce95b2a3f2.mp3",
+"model": "base",
+"asr": "교수",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "교수."
+},
+"base|080730dace.mp3": {
+"text": "교수",
+"file": "080730dace.mp3",
+"model": "base",
+"asr": "교수",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "교수"
+},
+"base|57d3aff698.mp3": {
+"text": "돼지",
+"file": "57d3aff698.mp3",
+"model": "base",
+"asr": "굳이.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "돼지."
+},
+"base|e8705bedbb.mp3": {
+"text": "돼지",
+"file": "e8705bedbb.mp3",
+"model": "base",
+"asr": "굳이",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "돼지"
+},
+"base|a50d3278da.mp3": {
+"text": "돼지",
+"file": "a50d3278da.mp3",
+"model": "base",
+"asr": "돼지",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "돼지"
+},
+"base|bbb265f83e.mp3": {
+"text": "돼지",
+"file": "bbb265f83e.mp3",
+"model": "base",
+"asr": "돼지",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "돼지."
+},
+"base|775cd82d05.mp3": {
+"text": "돼지",
+"file": "775cd82d05.mp3",
+"model": "base",
+"asr": "틀지.",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "돼지"
+},
+"base|9d5aba1564.mp3": {
+"text": "두부",
+"file": "9d5aba1564.mp3",
+"model": "base",
+"asr": "투표",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "두부."
+},
+"base|87a25a8da2.mp3": {
+"text": "두부",
+"file": "87a25a8da2.mp3",
+"model": "base",
+"asr": "투뿍",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "두부"
+},
+"base|c103473ef4.mp3": {
+"text": "두부",
+"file": "c103473ef4.mp3",
+"model": "base",
+"asr": "tubo",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "두부"
+},
+"base|45b2e4c1f3.mp3": {
+"text": "두부",
+"file": "45b2e4c1f3.mp3",
+"model": "base",
+"asr": "터봉",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "두부."
+},
+"base|ffb7134707.mp3": {
+"text": "두부",
+"file": "ffb7134707.mp3",
+"model": "base",
+"asr": "투�거",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "두부"
+},
+"base|037e05d728.mp3": {
+"text": "사자",
+"file": "037e05d728.mp3",
+"model": "base",
+"asr": "찾아.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "사자."
+},
+"base|f0fd485a3c.mp3": {
+"text": "사자",
+"file": "f0fd485a3c.mp3",
+"model": "base",
+"asr": "사ga",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "사자"
+},
+"base|acd3e1000e.mp3": {
+"text": "사자",
+"file": "acd3e1000e.mp3",
+"model": "base",
+"asr": "사자",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "사자"
+},
+"base|5eb8c1b7c7.mp3": {
+"text": "사자",
+"file": "5eb8c1b7c7.mp3",
+"model": "base",
+"asr": "사자",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "사자."
+},
+"base|5652e4527c.mp3": {
+"text": "사자",
+"file": "5652e4527c.mp3",
+"model": "base",
+"asr": "찾아",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "사자"
+},
+"base|e774e69109.mp3": {
+"text": "소녀",
+"file": "e774e69109.mp3",
+"model": "base",
+"asr": "소녀",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "소녀."
+},
+"base|b71ded6d16.mp3": {
+"text": "소녀",
+"file": "b71ded6d16.mp3",
+"model": "base",
+"asr": "소녀",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "소녀"
+},
+"base|427fcac2d3.mp3": {
+"text": "소녀",
+"file": "427fcac2d3.mp3",
+"model": "base",
+"asr": "소�녀",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "소녀"
+},
+"base|6e98024415.mp3": {
+"text": "소녀",
+"file": "6e98024415.mp3",
+"model": "base",
+"asr": "",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "소녀."
+},
+"base|a61197ed37.mp3": {
+"text": "소녀",
+"file": "a61197ed37.mp3",
+"model": "base",
+"asr": "소�",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "소녀"
+},
+"base|f4afda2f77.mp3": {
+"text": "싸다",
+"file": "f4afda2f77.mp3",
+"model": "base",
+"asr": "사다.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "싸다."
+},
+"base|1b62b5ec3a.mp3": {
+"text": "싸다",
+"file": "1b62b5ec3a.mp3",
+"model": "base",
+"asr": "사다",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "싸다"
+},
+"base|970fcbc546.mp3": {
+"text": "싸다",
+"file": "970fcbc546.mp3",
+"model": "base",
+"asr": "sada",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "싸다"
+},
+"base|699fd0a6f4.mp3": {
+"text": "싸다",
+"file": "699fd0a6f4.mp3",
+"model": "base",
+"asr": "이 이 이",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "싸다."
+},
+"base|b4f048ddce.mp3": {
+"text": "싸다",
+"file": "b4f048ddce.mp3",
+"model": "base",
+"asr": "사다.",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "싸다"
+},
+"base|f35337f931.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "f35337f931.mp3",
+"model": "base",
+"asr": "안녕하세요. 처음 뵙겠습니다.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"base|26241136b4.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "26241136b4.mp3",
+"model": "base",
+"asr": "안녕하세요? 처음 뵙겠습니다.",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"base|08aff04e67.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "08aff04e67.mp3",
+"model": "base",
+"asr": "안녕하세요? 처음 뵙겠습니다.",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"base|cbb37c4041.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "cbb37c4041.mp3",
+"model": "base",
+"asr": "안녕하세요. 처음 뵙겠습니다.",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"base|9e7800a58a.mp3": {
+"text": "어디",
+"file": "9e7800a58a.mp3",
+"model": "base",
+"asr": "어디?",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "어디."
+},
+"base|26574320e4.mp3": {
+"text": "어디",
+"file": "26574320e4.mp3",
+"model": "base",
+"asr": "어디?",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "어디"
+},
+"base|8364d32b94.mp3": {
+"text": "어디",
+"file": "8364d32b94.mp3",
+"model": "base",
+"asr": "어디?",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "어디"
+},
+"base|4bb76deeaa.mp3": {
+"text": "어디",
+"file": "4bb76deeaa.mp3",
+"model": "base",
+"asr": "어디?",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "어디."
+},
+"base|05cfd13dae.mp3": {
+"text": "어디",
+"file": "05cfd13dae.mp3",
+"model": "base",
+"asr": "어디?",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "어디"
+},
+"base|35907b7876.mp3": {
+"text": "여자",
+"file": "35907b7876.mp3",
+"model": "base",
+"asr": "여자",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "여자."
+},
+"base|910bce73c1.mp3": {
+"text": "여자",
+"file": "910bce73c1.mp3",
+"model": "base",
+"asr": "여자",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "여자"
+},
+"base|468228a0b2.mp3": {
+"text": "여자",
+"file": "468228a0b2.mp3",
+"model": "base",
+"asr": "여자",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "여자"
+},
+"base|7674ca5977.mp3": {
+"text": "여자",
+"file": "7674ca5977.mp3",
+"model": "base",
+"asr": "여자",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "여자."
+},
+"base|1ee8511839.mp3": {
+"text": "여자",
+"file": "1ee8511839.mp3",
+"model": "base",
+"asr": "여자",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "여자"
+},
+"base|985d5b643d.mp3": {
+"text": "오후",
+"file": "985d5b643d.mp3",
+"model": "base",
+"asr": "오후",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "오후."
+},
+"base|0a57d5aa9c.mp3": {
+"text": "오후",
+"file": "0a57d5aa9c.mp3",
+"model": "base",
+"asr": "오프",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "오후"
+},
+"base|08df2d483c.mp3": {
+"text": "오후",
+"file": "08df2d483c.mp3",
+"model": "base",
+"asr": "오후",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "오후"
+},
+"base|ad11903cf2.mp3": {
+"text": "오후",
+"file": "ad11903cf2.mp3",
+"model": "base",
+"asr": "오후",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "오후."
+},
+"base|532cd0f88c.mp3": {
+"text": "오후",
+"file": "532cd0f88c.mp3",
+"model": "base",
+"asr": "오후",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "오후"
+},
+"base|fa51ac825c.mp3": {
+"text": "옷이",
+"file": "fa51ac825c.mp3",
+"model": "base",
+"asr": "우씨",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "옷이."
+},
+"base|3e48b7fc8e.mp3": {
+"text": "옷이",
+"file": "3e48b7fc8e.mp3",
+"model": "base",
+"asr": "혹시?",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "옷이"
+},
+"base|c426d585f7.mp3": {
+"text": "옷이",
+"file": "c426d585f7.mp3",
+"model": "base",
+"asr": "옷이",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "옷이"
+},
+"base|829bede4c7.mp3": {
+"text": "옷이",
+"file": "829bede4c7.mp3",
+"model": "base",
+"asr": "옷이",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "옷이."
+},
+"base|f73996b3fc.mp3": {
+"text": "옷이",
+"file": "f73996b3fc.mp3",
+"model": "base",
+"asr": "우씨",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "옷이"
+},
+"base|7e4cd9024f.mp3": {
+"text": "요리",
+"file": "7e4cd9024f.mp3",
+"model": "base",
+"asr": "요리",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "요리."
+},
+"base|bc33b09b08.mp3": {
+"text": "요리",
+"file": "bc33b09b08.mp3",
+"model": "base",
+"asr": "유리",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "요리"
+},
+"base|d6310b5d2e.mp3": {
+"text": "요리",
+"file": "d6310b5d2e.mp3",
+"model": "base",
+"asr": "요",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "요리"
+},
+"base|2349192c4e.mp3": {
+"text": "요리",
+"file": "2349192c4e.mp3",
+"model": "base",
+"asr": "요리",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "요리."
+},
+"base|846afc1e82.mp3": {
+"text": "요리",
+"file": "846afc1e82.mp3",
+"model": "base",
+"asr": "유리",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "요리"
+},
+"base|15a0c640b1.mp3": {
+"text": "웨이터",
+"file": "15a0c640b1.mp3",
+"model": "base",
+"asr": "웨이터",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "웨이터."
+},
+"base|2421b34556.mp3": {
+"text": "웨이터",
+"file": "2421b34556.mp3",
+"model": "base",
+"asr": "",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "웨이터"
+},
+"base|b4426d3a4e.mp3": {
+"text": "웨이터",
+"file": "b4426d3a4e.mp3",
+"model": "base",
+"asr": "웨이터",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "웨이터"
+},
+"base|c2c5e77e95.mp3": {
+"text": "웨이터",
+"file": "c2c5e77e95.mp3",
+"model": "base",
+"asr": "웨이터",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "웨이터."
+},
+"base|ed793e35f2.mp3": {
+"text": "웨이터",
+"file": "ed793e35f2.mp3",
+"model": "base",
+"asr": "위터",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "웨이터"
+},
+"base|5c447db098.mp3": {
+"text": "작년",
+"file": "5c447db098.mp3",
+"model": "base",
+"asr": "작년",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "작년."
+},
+"base|322ff0b505.mp3": {
+"text": "작년",
+"file": "322ff0b505.mp3",
+"model": "base",
+"asr": "네.",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "작년"
+},
+"base|bfc83d6f4c.mp3": {
+"text": "작년",
+"file": "bfc83d6f4c.mp3",
+"model": "base",
+"asr": "작년",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "작년"
+},
+"base|f97680a9e3.mp3": {
+"text": "작년",
+"file": "f97680a9e3.mp3",
+"model": "base",
+"asr": "작년",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "작년."
+},
+"base|a7c948e4c0.mp3": {
+"text": "작년",
+"file": "a7c948e4c0.mp3",
+"model": "base",
+"asr": "작년",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "작년"
+},
+"base|47af8183cc.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "47af8183cc.mp3",
+"model": "base",
+"asr": "저는 김민수입니다. 반갑습니다.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"base|6a6cc9d764.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "6a6cc9d764.mp3",
+"model": "base",
+"asr": "전 Commission. I am a human.",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"base|25ec73117f.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "25ec73117f.mp3",
+"model": "base",
+"asr": "저는 김민수입니다. 반갑습니다.",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"base|2a6fed4a53.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "2a6fed4a53.mp3",
+"model": "base",
+"asr": "저는 김민수입니다.",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"base|d886ab0981.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "d886ab0981.mp3",
+"model": "base",
+"asr": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"base|9828ea48fd.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "9828ea48fd.mp3",
+"model": "base",
+"asr": "저는 한국 사람입니다 잘 부탁드립니다",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"base|da9dfc0b68.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "da9dfc0b68.mp3",
+"model": "base",
+"asr": "저는 한국 사람입니다 잘 부탁드립니다",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"base|2a28ed7cc5.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "2a28ed7cc5.mp3",
+"model": "base",
+"asr": "저는 한국 사람입니다 잘 부탁드립니다",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"base|475fb51b26.mp3": {
+"text": "주스",
+"file": "475fb51b26.mp3",
+"model": "base",
+"asr": "주스",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "주스."
+},
+"base|16626e3ede.mp3": {
+"text": "주스",
+"file": "16626e3ede.mp3",
+"model": "base",
+"asr": "주스",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "주스"
+},
+"base|c3a573e482.mp3": {
+"text": "주스",
+"file": "c3a573e482.mp3",
+"model": "base",
+"asr": "주스",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "주스"
+},
+"base|8fb3a16da2.mp3": {
+"text": "주스",
+"file": "8fb3a16da2.mp3",
+"model": "base",
+"asr": "주스",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "주스."
+},
+"base|dd6a510a2e.mp3": {
+"text": "주스",
+"file": "dd6a510a2e.mp3",
+"model": "base",
+"asr": "주스",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "주스"
+},
+"base|97f7768113.mp3": {
+"text": "지구",
+"file": "97f7768113.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "지구."
+},
+"base|cf2093f1b7.mp3": {
+"text": "지구",
+"file": "cf2093f1b7.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "지구"
+},
+"base|cf2f424ff6.mp3": {
+"text": "지구",
+"file": "cf2f424ff6.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "지구"
+},
+"base|60086b4d8d.mp3": {
+"text": "지구",
+"file": "60086b4d8d.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "지구."
+},
+"base|57b5c455a8.mp3": {
+"text": "지구",
+"file": "57b5c455a8.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "지구"
+},
+"base|ccb3246850.mp3": {
+"text": "직업",
+"file": "ccb3246850.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "原声 + 句号",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-10%",
+"say": "직업."
+},
+"base|20c914e580.mp3": {
+"text": "직업",
+"file": "20c914e580.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "原声 · 更慢 -25%",
+"voice": "ko-KR-SunHiNeural",
+"rate": "-25%",
+"say": "직업"
+},
+"base|78564abc1a.mp3": {
+"text": "직업",
+"file": "78564abc1a.mp3",
+"model": "base",
+"asr": "지가",
+"tag": "男声 InJoon",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "직업"
+},
+"base|8f91c60dc2.mp3": {
+"text": "직업",
+"file": "8f91c60dc2.mp3",
+"model": "base",
+"asr": "지가",
+"tag": "男声 + 句号",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-10%",
+"say": "직업."
+},
+"base|413529b0ce.mp3": {
+"text": "직업",
+"file": "413529b0ce.mp3",
+"model": "base",
+"asr": "지ga",
+"tag": "原声 · 正常语速",
+"voice": "ko-KR-SunHiNeural",
+"rate": "+0%",
+"say": "직업"
+},
+"small|2d11e1038b.mp3": {
+"text": "교수",
+"file": "2d11e1038b.mp3",
+"model": "small",
+"asr": "교수",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "교수"
+},
+"small|da95b6abff.mp3": {
+"text": "교수",
+"file": "da95b6abff.mp3",
+"model": "small",
+"asr": "교수",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "교수"
+},
+"small|4093458b70.mp3": {
+"text": "돼지",
+"file": "4093458b70.mp3",
+"model": "small",
+"asr": "돼지",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "돼지"
+},
+"small|828cc0582e.mp3": {
+"text": "돼지",
+"file": "828cc0582e.mp3",
+"model": "small",
+"asr": "대지",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "돼지"
+},
+"small|7f7b6f7d78.mp3": {
+"text": "두부",
+"file": "7f7b6f7d78.mp3",
+"model": "small",
+"asr": "투보",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "두부"
+},
+"small|30a5db87b2.mp3": {
+"text": "두부",
+"file": "30a5db87b2.mp3",
+"model": "small",
+"asr": "두부",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "두부"
+},
+"small|3ce798bf21.mp3": {
+"text": "사자",
+"file": "3ce798bf21.mp3",
+"model": "small",
+"asr": "사자",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "사자"
+},
+"small|7b1b5a14d6.mp3": {
+"text": "사자",
+"file": "7b1b5a14d6.mp3",
+"model": "small",
+"asr": "사자",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "사자"
+},
+"small|90ba28b094.mp3": {
+"text": "소녀",
+"file": "90ba28b094.mp3",
+"model": "small",
+"asr": "소녀",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "소녀"
+},
+"small|b775d7149f.mp3": {
+"text": "소녀",
+"file": "b775d7149f.mp3",
+"model": "small",
+"asr": "소녀",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "소녀"
+},
+"small|691663fac6.mp3": {
+"text": "싸다",
+"file": "691663fac6.mp3",
+"model": "small",
+"asr": "싸대",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "싸다"
+},
+"small|18292ccd37.mp3": {
+"text": "싸다",
+"file": "18292ccd37.mp3",
+"model": "small",
+"asr": "살아.",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "싸다"
+},
+"small|1cbe0ad5a4.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "1cbe0ad5a4.mp3",
+"model": "small",
+"asr": "안녕하세요? 처음 뵙겠습니다.",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"small|6d68713f9f.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "6d68713f9f.mp3",
+"model": "small",
+"asr": "안녕하세요. 처음 뵙겠습니다.",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"small|7789334f23.mp3": {
+"text": "어디",
+"file": "7789334f23.mp3",
+"model": "small",
+"asr": "어디?",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "어디"
+},
+"small|a6b96a7989.mp3": {
+"text": "어디",
+"file": "a6b96a7989.mp3",
+"model": "small",
+"asr": "어디?",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "어디"
+},
+"small|11f439e771.mp3": {
+"text": "여자",
+"file": "11f439e771.mp3",
+"model": "small",
+"asr": "여자",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "여자"
+},
+"small|044cb837f5.mp3": {
+"text": "여자",
+"file": "044cb837f5.mp3",
+"model": "small",
+"asr": "여자 여자",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "여자"
+},
+"small|19ca6255db.mp3": {
+"text": "오후",
+"file": "19ca6255db.mp3",
+"model": "small",
+"asr": "오오오",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "오후"
+},
+"small|8e428fea79.mp3": {
+"text": "오후",
+"file": "8e428fea79.mp3",
+"model": "small",
+"asr": "오후! 오훋!",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "오후"
+},
+"small|ab690bf5f9.mp3": {
+"text": "옷이",
+"file": "ab690bf5f9.mp3",
+"model": "small",
+"asr": "오시",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "옷이"
+},
+"small|7f0c514184.mp3": {
+"text": "옷이",
+"file": "7f0c514184.mp3",
+"model": "small",
+"asr": "오시",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "옷이"
+},
+"small|f7971c7ab5.mp3": {
+"text": "요리",
+"file": "f7971c7ab5.mp3",
+"model": "small",
+"asr": "요리",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "요리"
+},
+"small|c1ca3a3505.mp3": {
+"text": "요리",
+"file": "c1ca3a3505.mp3",
+"model": "small",
+"asr": "요리",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "요리"
+},
+"small|a3eb3deab7.mp3": {
+"text": "웨이터",
+"file": "a3eb3deab7.mp3",
+"model": "small",
+"asr": "웨이터",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "웨이터"
+},
+"small|e5cc708118.mp3": {
+"text": "웨이터",
+"file": "e5cc708118.mp3",
+"model": "small",
+"asr": "왜이터",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "웨이터"
+},
+"small|307c497aa0.mp3": {
+"text": "작년",
+"file": "307c497aa0.mp3",
+"model": "small",
+"asr": "작년",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "작년"
+},
+"small|64aaa8005b.mp3": {
+"text": "작년",
+"file": "64aaa8005b.mp3",
+"model": "small",
+"asr": "작년",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "작년"
+},
+"small|1244dab3fd.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "1244dab3fd.mp3",
+"model": "small",
+"asr": "저 민수입니다 반갑",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"small|b1efb85eed.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "b1efb85eed.mp3",
+"model": "small",
+"asr": "저는 김민수입니다. 반갑습니다.",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"small|0c5a044a94.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "0c5a044a94.mp3",
+"model": "small",
+"asr": "잘 부탁드립니다.",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"small|a398c44d35.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "a398c44d35.mp3",
+"model": "small",
+"asr": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"small|94cb0ef9de.mp3": {
+"text": "주스",
+"file": "94cb0ef9de.mp3",
+"model": "small",
+"asr": "주스",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "주스"
+},
+"small|bd78138a2a.mp3": {
+"text": "주스",
+"file": "bd78138a2a.mp3",
+"model": "small",
+"asr": "주스",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "주스"
+},
+"small|f0dedb183d.mp3": {
+"text": "지구",
+"file": "f0dedb183d.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "지구"
+},
+"small|4fbed8f694.mp3": {
+"text": "지구",
+"file": "4fbed8f694.mp3",
+"model": "small",
+"asr": "치고",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "지구"
+},
+"small|f4234739ae.mp3": {
+"text": "직업",
+"file": "f4234739ae.mp3",
+"model": "small",
+"asr": "치고!",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "직업"
+},
+"small|e8891234be.mp3": {
+"text": "직업",
+"file": "e8891234be.mp3",
+"model": "small",
+"asr": "치고!",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "직업"
+},
+"base|2d11e1038b.mp3": {
+"text": "교수",
+"file": "2d11e1038b.mp3",
+"model": "base",
+"asr": "교수",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "교수"
+},
+"base|da95b6abff.mp3": {
+"text": "교수",
+"file": "da95b6abff.mp3",
+"model": "base",
+"asr": "교수",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "교수"
+},
+"base|4093458b70.mp3": {
+"text": "돼지",
+"file": "4093458b70.mp3",
+"model": "base",
+"asr": "대지",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "돼지"
+},
+"base|828cc0582e.mp3": {
+"text": "돼지",
+"file": "828cc0582e.mp3",
+"model": "base",
+"asr": "대치!",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "돼지"
+},
+"base|7f7b6f7d78.mp3": {
+"text": "두부",
+"file": "7f7b6f7d78.mp3",
+"model": "base",
+"asr": "투보",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "두부"
+},
+"base|30a5db87b2.mp3": {
+"text": "두부",
+"file": "30a5db87b2.mp3",
+"model": "base",
+"asr": "두부",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "두부"
+},
+"base|3ce798bf21.mp3": {
+"text": "사자",
+"file": "3ce798bf21.mp3",
+"model": "base",
+"asr": "사자",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "사자"
+},
+"base|7b1b5a14d6.mp3": {
+"text": "사자",
+"file": "7b1b5a14d6.mp3",
+"model": "base",
+"asr": "사자",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "사자"
+},
+"base|90ba28b094.mp3": {
+"text": "소녀",
+"file": "90ba28b094.mp3",
+"model": "base",
+"asr": "소녀",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "소녀"
+},
+"base|b775d7149f.mp3": {
+"text": "소녀",
+"file": "b775d7149f.mp3",
+"model": "base",
+"asr": "소녀",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "소녀"
+},
+"base|691663fac6.mp3": {
+"text": "싸다",
+"file": "691663fac6.mp3",
+"model": "base",
+"asr": "SATA",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "싸다"
+},
+"base|18292ccd37.mp3": {
+"text": "싸다",
+"file": "18292ccd37.mp3",
+"model": "base",
+"asr": "사라",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "싸다"
+},
+"base|1cbe0ad5a4.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "1cbe0ad5a4.mp3",
+"model": "base",
+"asr": "안녕하세요. 처음 뵙겠습니다.",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"base|6d68713f9f.mp3": {
+"text": "안녕하세요. 처음 뵙겠습니다.",
+"file": "6d68713f9f.mp3",
+"model": "base",
+"asr": "안녕하세요. 처음 뵙겠습니다.",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "안녕하세요. 처음 뵙겠습니다."
+},
+"base|7789334f23.mp3": {
+"text": "어디",
+"file": "7789334f23.mp3",
+"model": "base",
+"asr": "",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "어디"
+},
+"base|a6b96a7989.mp3": {
+"text": "어디",
+"file": "a6b96a7989.mp3",
+"model": "base",
+"asr": "어디?",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "어디"
+},
+"base|11f439e771.mp3": {
+"text": "여자",
+"file": "11f439e771.mp3",
+"model": "base",
+"asr": "여자",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "여자"
+},
+"base|044cb837f5.mp3": {
+"text": "여자",
+"file": "044cb837f5.mp3",
+"model": "base",
+"asr": "여자",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "여자"
+},
+"base|19ca6255db.mp3": {
+"text": "오후",
+"file": "19ca6255db.mp3",
+"model": "base",
+"asr": "오�...",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "오후"
+},
+"base|8e428fea79.mp3": {
+"text": "오후",
+"file": "8e428fea79.mp3",
+"model": "base",
+"asr": "오후",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "오후"
+},
+"base|ab690bf5f9.mp3": {
+"text": "옷이",
+"file": "ab690bf5f9.mp3",
+"model": "base",
+"asr": "오시",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "옷이"
+},
+"base|7f0c514184.mp3": {
+"text": "옷이",
+"file": "7f0c514184.mp3",
+"model": "base",
+"asr": "오시",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "옷이"
+},
+"base|f7971c7ab5.mp3": {
+"text": "요리",
+"file": "f7971c7ab5.mp3",
+"model": "base",
+"asr": "요리",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "요리"
+},
+"base|c1ca3a3505.mp3": {
+"text": "요리",
+"file": "c1ca3a3505.mp3",
+"model": "base",
+"asr": "요리",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "요리"
+},
+"base|a3eb3deab7.mp3": {
+"text": "웨이터",
+"file": "a3eb3deab7.mp3",
+"model": "base",
+"asr": "웨이터",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "웨이터"
+},
+"base|e5cc708118.mp3": {
+"text": "웨이터",
+"file": "e5cc708118.mp3",
+"model": "base",
+"asr": "웨이터",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "웨이터"
+},
+"base|307c497aa0.mp3": {
+"text": "작년",
+"file": "307c497aa0.mp3",
+"model": "base",
+"asr": "작년",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "작년"
+},
+"base|64aaa8005b.mp3": {
+"text": "작년",
+"file": "64aaa8005b.mp3",
+"model": "base",
+"asr": "작년",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "작년"
+},
+"base|1244dab3fd.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "1244dab3fd.mp3",
+"model": "base",
+"asr": "저는 김민수입니다. 반갑습니다.",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"base|b1efb85eed.mp3": {
+"text": "저는 김민수입니다. 반갑습니다.",
+"file": "b1efb85eed.mp3",
+"model": "base",
+"asr": "저는 김민수입니다. 반갑습니다.",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "저는 김민수입니다. 반갑습니다."
+},
+"base|0c5a044a94.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "0c5a044a94.mp3",
+"model": "base",
+"asr": "저는 한국 사람입니다. 잘 부탁드립니다",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"base|a398c44d35.mp3": {
+"text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"file": "a398c44d35.mp3",
+"model": "base",
+"asr": "저는 한국 사람입니다. 잘 부탁드립니다.",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "저는 한국 사람입니다. 잘 부탁드립니다."
+},
+"base|94cb0ef9de.mp3": {
+"text": "주스",
+"file": "94cb0ef9de.mp3",
+"model": "base",
+"asr": "주스",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "주스"
+},
+"base|bd78138a2a.mp3": {
+"text": "주스",
+"file": "bd78138a2a.mp3",
+"model": "base",
+"asr": "주스",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "주스"
+},
+"base|f0dedb183d.mp3": {
+"text": "지구",
+"file": "f0dedb183d.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "지구"
+},
+"base|4fbed8f694.mp3": {
+"text": "지구",
+"file": "4fbed8f694.mp3",
+"model": "base",
+"asr": "치고",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "지구"
+},
+"base|f4234739ae.mp3": {
+"text": "직업",
+"file": "f4234739ae.mp3",
+"model": "base",
+"asr": "치곤",
+"tag": "男声 InJoon · 更慢 -25%",
+"voice": "ko-KR-InJoonNeural",
+"rate": "-25%",
+"say": "직업"
+},
+"base|e8891234be.mp3": {
+"text": "직업",
+"file": "e8891234be.mp3",
+"model": "base",
+"asr": "",
+"tag": "男声 Hyunsu",
+"voice": "ko-KR-HyunsuMultilingualNeural",
+"rate": "-10%",
+"say": "직업"
+}
+}

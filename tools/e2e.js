@@ -21,6 +21,9 @@
  *  14. 结业测验 A～D 走完，出弱项报告
  *  15. 手机上 8 段进度条不横向溢出
  *  16. 提问涉及收音/音变 → 附上课件规则卡；qwen4-max 额度用尽 → 不显示该选项 / 用时 403 自动隐藏并用 qwen-plus 重答
+ * 第 4 轮新增：
+ *  17. 音频抽听页 web/audio-check.html：列出、播放、记录（刷新后保留）、导出文本
+ *  18. 入学小测「跳过」保守：听辨错一题 → 不建议跳过；平音/送气音听音题有提示 + 对比卡，答错不计入过关线
  */
 'use strict';
 const { spawn } = require('child_process');
@@ -166,6 +169,28 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
     ok('目录「我会了，跳过」：标记已跳过、本课核心卡（3～5 张 + 易混对）进复习卡、可「重做本课」', sk.status === '已跳过' && sk.btn === '重做本课' && sk.cards.includes('W:우유') && sk.cards.length <= 6, JSON.stringify(sk));
     await evaluate('localStorage.clear(); true');
 
+    // 17 第 4 轮：音频抽听页（file:// 直接打开）：能列出、能播放、能记录（刷新后还在）、能导出文本
+    {
+      const AC = INDEX.replace('index.html', 'audio-check.html');
+      await cdp.send('Page.navigate', { url: AC }, sid); await sleep(300); await waitFor('document.readyState === "complete" && !!window.__ac', 10000);
+      await evaluate(`localStorage.removeItem('koux12.audiocheck.v1'); true`); await cdp.send('Page.navigate', { url: AC }, sid); await sleep(300); await waitFor('!!window.__ac', 10000);
+      const ls = await evaluate(`({ n: document.querySelectorAll('.item').length, items: window.__ac.items, groups: Array.from(new Set(Array.from(document.querySelectorAll('.item')).map(x => x.dataset.group))), first: document.querySelector('.item .ko').textContent, firstGroup: document.querySelector('.item').dataset.group })`);
+      ok('音频抽听页：列出待抽听清单（仍可疑 → 换过声音 → 平/送气/紧对比 → 单音节抽样 → 可选非词），仍可疑的排最前', ls.n === ls.items && ls.n >= 60 && ['A1', 'A2', 'B', 'C', 'D'].every(g => ls.groups.includes(g)) && ls.firstGroup === 'A1', JSON.stringify(ls));
+      await evaluate(`document.querySelector('.item .play').click(); true`);
+      await waitFor(`window.__acLog.length > 0`, 8000).catch(() => {});
+      const pl = await evaluate(`window.__acLog.slice(0, 2)`);
+      ok('音频抽听页：点 ▶ 能播放对应的 mp3', pl.length > 0 && pl[0].ok === true, JSON.stringify(pl));
+      await evaluate(`(function(){ var r = document.querySelector('.item'); r.querySelector('[data-mark="bad"]').click(); var n = r.querySelector('.note'); n.value = '听起来像 사다'; n.dispatchEvent(new Event('input')); var r2 = document.querySelectorAll('.item')[1]; r2.querySelector('[data-mark="ok"]').click(); var r3 = document.querySelector('.item[data-group="B"]'); r3.querySelector('[data-mark="unsure"]').click(); return true; })()`);
+      await cdp.send('Page.navigate', { url: AC }, sid); await sleep(300); await waitFor('!!window.__ac', 10000);
+      const kept = await evaluate(`({ cls: document.querySelector('.item').className, note: document.querySelector('.item .note').value, cnt: document.getElementById('cnt').textContent })`);
+      ok('音频抽听页：✓/✗/? 和备注存在 localStorage，刷新后还在', /bad/.test(kept.cls) && kept.note === '听起来像 사다' && kept.cnt === '3', JSON.stringify(kept));
+      await evaluate(`document.getElementById('copyBtn').click(); true`); await sleep(300);
+      const ex = await evaluate(`({ text: window.__acCopied || '', ta: document.getElementById('exportText').value, first: document.querySelector('.item .ko').textContent })`);
+      ok('音频抽听页：一键复制结果为文本（✗/? 逐条带文件名和备注，✓ 汇总）', ex.text === ex.ta && ex.text.includes('✗ ' + ex.first) && ex.text.includes('听起来像 사다') && /已听 3 \//.test(ex.text) && ex.text.includes('? '), ex.text.slice(0, 160).replace(/\n/g, ' ⏎ '));
+      await shot('audio-check', 820, 900);
+      await evaluate(`localStorage.removeItem('koux12.audiocheck.v1'); true`);
+    }
+
     // 11 入学小测（只听辨）：每 3 题故意错一次 → P3（ㅓ/ㅗ）、P6（ㅡ/ㅜ）、P9（平/送气）错；ㄴ/ㄹ 对 → L2 建议快速版
     await goto(INDEX + '?fast=1#/placement');
     await evaluate(`document.getElementById('placeListenOnly').click(); true`); await sleep(150); await evaluate('window.__solve = null; true');
@@ -237,6 +262,10 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
         allBubbles += rep.n; dupBubbles.push(...rep.dup.map(x => id + ':' + x));
         recaps[id] = await evaluate(`({ recap: (document.querySelector('.msg.branch-recap .txt') || {}).textContent || '', warm: (document.querySelector('.msg.branch-warmRecap .txt') || {}).textContent || '', last: JSON.parse(localStorage.getItem('koux12.v1')).last })`);
         if (id === 'L8') await shot('lesson-L8-jong', 1280, 860);
+        if (id === 'L4') { // 第 4 轮：平音/送气音听音题 → 固定提示 + 对比卡；答错不计入过关线
+          const la = await evaluate(`(function(){ var t = document.querySelectorAll('[data-laxasp]'); var b = t.length && t[0].querySelector('[data-act="laxasp-card"]'); if (b) b.click(); var c = t.length && t[0].querySelector('.laxasp-card'); return { tips: t.length, card: !!c && !c.hidden && /手背/.test(c.textContent), excused: window.__ko.finished.quiz.excused, graded: window.__ko.finished.quiz.graded, text: t.length ? t[0].textContent.slice(0, 60) : '' }; })()`);
+          ok('L4 平音/送气音听音题：附「合成音更接近、看音调 + 手背测气」提示和可展开的对比卡；小测里这类错题不计入过关线', la.tips > 0 && la.card && typeof la.excused === 'number' && la.graded === r.quiz.total - la.excused, JSON.stringify(la));
+        }
         if (id === 'L1') {
           const nv = await evaluate(`document.querySelectorAll('.novoice').length`);
           ok('无语音时听音题附带罗马音/口型说明', nv > 0, 'novoice 提示 ' + nv + ' 处');

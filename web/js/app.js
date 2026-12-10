@@ -173,7 +173,8 @@
         el('div', { class: 'hero-actions' }, steps), backlog,
         el('div', { class: 'progress-line' }, el('span', { style: 'width:' + Math.round(doneCount / CATALOG.length * 100) + '%' })),
         el('small', null, '已完成 ' + doneCount + ' / ' + CATALOG.length + ' 课 · ', store.placement ? el('a', { href: '#/placement' }, '入学小测（已做，可重做）') : el('a', { href: '#/placement' }, '入学小测'), ' · ',
-          el('a', { href: '#/exit', id: 'exitLink' }, store.exit ? '结业测验（上次 ' + (store.exit.pass ? '通过' : '未全部通过') + '）' : '结业测验'))));
+          el('a', { href: '#/exit', id: 'exitLink' }, store.exit ? '结业测验（上次 ' + (store.exit.pass ? '通过' : '未全部通过') + '）' : '结业测验'), ' · ',
+          el('a', { href: 'audio-check.html', id: 'audioCheckLink', title: '帮老师听一听合成发音对不对，结果可以一键复制发回' }, '🎧 音频抽听'))));
     // 学习统计
     var quizzes = LESSONS.map(function (l) { return store.done[l.id]; }).filter(function (d) { return d && !d.skipped && d.total; });
     var acc = quizzes.length ? Math.round(quizzes.reduce(function (a, d) { return a + d.score / d.total; }, 0) / quizzes.length * 100) : null;
@@ -439,6 +440,16 @@
         return exercise(s, u);
     }
   }
+  /* 第 4 轮：平音/送气音听辨题的固定提示 + 对比卡（合成音里这对的差别比真人小；答错不计入过关线，见 core.isLaxAspListen） */
+  function laxAspTip(item) {
+    var other = (item.opts || []).filter(function (o) { if (o === item.ko) return false; var d = H.diff(o, item.ko); return d && !d.lengthMismatch && d.cho && !d.jung && !d.jong && C.contrastFor(d.cho[0], d.cho[1]) === 'lax-asp'; })[0];
+    var pair = other ? [item.ko, other] : (CON['lax-asp'].pairs[0]);
+    var c = CON['lax-asp'], more = el('div', { class: 'laxasp-card', hidden: true }, el('b', null, '📇 ' + c.title), el('p', null, c.lines[0]), el('p', null, c.alt));
+    return el('div', { class: 'laxasp-tip', 'data-laxasp': 1 },
+      el('span', null, '💡 平音/送气音：合成音比真人更接近，听不出来别灰心。以音调高低为准（送气音一开口调子高，平音低），自己说时用手背测气。这题答错不算进小测过关线。'), ' ',
+      el('button', { class: 'play', type: 'button', onclick: function (ev) { ev.stopPropagation(); playSeq([pair[0], pair[1], pair[0], pair[1]]); } }, '▶ 交替听 ' + pair[0] + ' / ' + pair[1]), ' ',
+      el('button', { class: 'play', type: 'button', 'data-act': 'laxasp-card', onclick: function (ev) { ev.stopPropagation(); more.hidden = !more.hidden; } }, '对比卡'), more);
+  }
   async function playSeq(list) { for (var i = 0; i < list.length; i++) { if (!session) return; await play(list[i]); await sleep(250); } }
 
   /* 字母卡默认折叠：一行要点 + 「展开详情」。主线由老师的 1～2 句话推进，想看细节再展开。 */
@@ -631,6 +642,7 @@
         prompt.appendChild(el('div', { class: 'q' }, hasVoice ? '听音，选出你听到的字' : '（无声音）按罗马音和口型说明选字：'));
         prompt.appendChild(playBtn(item.ko, '🔊 再听一次', { note: false })); prompt.appendChild(playBtn(item.ko, '🐢', { slow: true, note: false }));
         if (!hasVoice) prompt.appendChild(el('div', { class: 'novoice inline' }, TTS.describe(item.ko, LETTERS, KNOWS_JA)));
+        if (C.isLaxAspListen(item)) prompt.appendChild(laxAspTip(item));
         body.appendChild(optionButtons(item.opts, function (o) { return o; }));
         play(item.ko, { note: false });
       } else if (item.t === 'read') {
@@ -685,12 +697,13 @@
         var hasJ = !!item.js, sel = { c: null, v: null, j: hasJ ? null : '' };
         var preview = el('div', { class: 'build-preview' }, '?');
         function cur() { return sel.c && sel.v && sel.j != null ? H.compose(sel.c, sel.v, sel.j) : null; }
-        function refresh() { preview.textContent = cur() || ((sel.c || '') + (sel.v || '') + (sel.j || '') || '?'); ok.disabled = !cur(); }
+        function refresh() { preview.textContent = cur() ? cur() + (cur() !== item.ko && !C.okForListen(cur()) ? '（' + rr(cur()) + '）' : '') : ((sel.c || '') + (sel.v || '') + (sel.j || '') || '?'); ok.disabled = !cur(); }
         function row(list, key) {
           return el('div', { class: 'tiles' }, list.map(function (j) {
             return el('button', { class: 'tile', type: 'button', ['data-' + key]: j, onclick: function (ev) {
               sel[key] = j; [].forEach.call(ev.target.parentNode.children, function (x) { x.classList.toggle('sel', x === ev.target); }); refresh();
-              if (cur()) play(cur(), { note: false });
+              // 第 4 轮：拼出来的组合只有「常见音节」才播放（뫄、궈 这类合成音没人验证过）；不常见的只显示罗马音
+              if (cur()) { if (cur() === item.ko || C.okForListen(cur())) play(cur(), { note: false }); else preview.title = '不常见的组合，只看罗马音：' + rr(cur()); }
             } }, j);
           }));
         }
@@ -877,7 +890,7 @@
       return;
     }
     var q = stats.quiz || { score: 0, total: 1 };
-    var ratio = q.score / q.total, stars = ratio >= 0.95 ? 3 : ratio >= C.PASS ? 2 : 1;
+    var ratio = q.score / Math.max(1, q.graded || q.total), stars = ratio >= 0.95 ? 3 : ratio >= C.PASS ? 2 : 1;
     var prev = store.done[s.lesson.id];
     if (!prev || prev.skipped || prev.stars <= stars) store.done[s.lesson.id] = { stars: stars, score: q.score, total: q.total, minutes: min, at: Date.now() };
     store.current = null; store.minutes = (store.minutes || 0) + min;
@@ -910,6 +923,7 @@
       el('ul', null, el('li', null, '听辨（不需要认识韩文）：两个音一样吗？三个音里刚才那个是第几个？考 ㅓ/ㅗ、ㅡ/ㅜ、平音/送气/紧音、收音。'),
         el('li', null, '认读（可选）：看韩文选罗马音，不认识就点「不认识」，别猜。')),
       el('p', null, '结果会：① 建议哪些课可以「快速版」或跳过（你可以改）；② 把你听错的易混点预先记下，热身和讲到它时老师会先练。'),
+      el('p', { class: 'note-muted' }, '小测题很少（每个易混点 1～2 题），所以很保守：只有听辨和认读全部做对，才会建议「跳过」某课；否则最多建议「快速版」。'),
       el('div', { class: 'hero-actions' },
         el('button', { class: 'btn primary', type: 'button', id: 'placeListenOnly', onclick: function () { startPlacement(false); } }, '我完全不认识韩文（只做听辨，约 2 分钟）'),
         el('button', { class: 'btn', type: 'button', id: 'placeFull', onclick: function () { startPlacement(true); } }, '我认识一些（听辨 + 认读，约 4 分钟）'),
@@ -938,7 +952,7 @@
     var weakNames = Object.keys(r.tags).map(function (t) { return C.TAG_ZH[t]; });
     var lOk = Object.keys(r.tagN).reduce(function (a, t) { return a + r.tagN[t] - (r.tags[t] || 0); }, 0), lN = Object.keys(r.tagN).reduce(function (a, t) { return a + r.tagN[t]; }, 0);
     await teacher(s, ['小测做完了：听辨 ' + lOk + '/' + lN + ' 题对。' + (weakNames.length ? '你的重点：' + weakNames.join('、') + '。讲到它们时我会先点名、热身先练。' : '听辨没有错，很好。'),
-      '下面是我对每课的建议，你可以直接改：']);
+      (r.perfect ? '听辨和认读全对，有几课我建议直接跳过。' : '小测题少，我只在听辨和认读全对时才建议「跳过」，这次最多建议「快速版」。') + '下面是我对每课的建议，你可以直接改：']);
     var rows = el('div', { class: 'tag-table' }, Object.keys(r.tagN).map(function (t) { var bad = r.tags[t] || 0;
       return el('div', { class: 'tt-row' + (bad ? ' bad' : ''), 'data-tag': t }, el('b', null, C.TAG_ZH[t]), el('span', null, (r.tagN[t] - bad) + '/' + r.tagN[t]), el('small', null, bad ? '重点' : '✓')); }));
     var sel = {};
@@ -985,7 +999,7 @@
           if (it.t === 'free') return '还缺：' + C.checkFree(it, r.pick).missing.join('、');
           if (it.t === 'choice') return it.ko + ' 你选了 ' + r.pick + '（应为 ' + it.ans + '）';
           return C.mistakeText({ ko: r.ko, pick: r.pick, t: r.t }); });
-        return el('div', { class: 'ex-sec' + (x.pass ? ' ok' : ' bad'), 'data-sec': k }, el('b', null, k + '. ' + SEC[k]), el('span', null, x.ok + '/' + x.n + (x.pass ? ' ✓' : ' ✗') + '（要求 ≥ ' + Math.round(x.need * 100) + '%）'),
+        return el('div', { class: 'ex-sec' + (x.pass ? ' ok' : ' bad'), 'data-sec': k }, el('b', null, k + '. ' + SEC[k]), el('span', null, x.ok + '/' + x.n + (x.pass ? ' ✓' : ' ✗') + '（要求 ≥ ' + Math.round(x.need * 100) + '%' + (x.excused ? '；平音/送气音听错 ' + x.excused + ' 题不计入' : '') + '）'),
           ex.length ? el('small', null, ex.join('；')) : null); }),
       weakTags.length ? el('div', { class: 'ex-weak' }, el('b', null, '弱项（按错的次数）：'), weakTags.slice(0, 6).map(function (t) { var L = lessonById(LESSON_OF_TAG[t]);
         return el('div', null, C.TAG_ZH[t] + ' 错 ' + rep.tags[t] + ' 次', L ? [' → ', el('a', { href: '#/lesson/' + L.id }, '回看第 ' + L.no + ' 课')] : null); }),

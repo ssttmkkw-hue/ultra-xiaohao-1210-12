@@ -1,0 +1,877 @@
+[
+ {
+  "text": "교수",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "교수."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "교수"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "교수"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "교수."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "교수"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "교수"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "교수"
+   }
+  ]
+ },
+ {
+  "text": "돼지",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "돼지."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "돼지"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "돼지"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "돼지."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "돼지"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "돼지"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "돼지"
+   }
+  ]
+ },
+ {
+  "text": "두부",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "두부."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "두부"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "두부"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "두부."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "두부"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "두부"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "두부"
+   }
+  ]
+ },
+ {
+  "text": "사자",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "사자."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "사자"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "사자"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "사자."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "사자"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "사자"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "사자"
+   }
+  ]
+ },
+ {
+  "text": "소녀",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "소녀."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "소녀"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "소녀"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "소녀."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "소녀"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "소녀"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "소녀"
+   }
+  ]
+ },
+ {
+  "text": "싸다",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "싸다."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "싸다"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "싸다"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "싸다."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "싸다"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "싸다"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "싸다"
+   }
+  ]
+ },
+ {
+  "text": "안녕하세요. 처음 뵙겠습니다.",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "안녕하세요. 처음 뵙겠습니다."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "안녕하세요. 처음 뵙겠습니다."
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "안녕하세요. 처음 뵙겠습니다."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "안녕하세요. 처음 뵙겠습니다."
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "안녕하세요. 처음 뵙겠습니다."
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "안녕하세요. 처음 뵙겠습니다."
+   }
+  ]
+ },
+ {
+  "text": "어디",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "어디."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "어디"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "어디"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "어디."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "어디"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "어디"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "어디"
+   }
+  ]
+ },
+ {
+  "text": "여자",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "여자."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "여자"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "여자"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "여자."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "여자"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "여자"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "여자"
+   }
+  ]
+ },
+ {
+  "text": "오후",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "오후."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "오후"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "오후"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "오후."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "오후"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "오후"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "오후"
+   }
+  ]
+ },
+ {
+  "text": "옷이",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "옷이."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "옷이"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "옷이"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "옷이."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "옷이"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "옷이"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "옷이"
+   }
+  ]
+ },
+ {
+  "text": "요리",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "요리."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "요리"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "요리"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "요리."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "요리"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "요리"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "요리"
+   }
+  ]
+ },
+ {
+  "text": "웨이터",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "웨이터."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "웨이터"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "웨이터"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "웨이터."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "웨이터"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "웨이터"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "웨이터"
+   }
+  ]
+ },
+ {
+  "text": "작년",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "작년."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "작년"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "작년"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "작년."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "작년"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "작년"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "작년"
+   }
+  ]
+ },
+ {
+  "text": "저는 김민수입니다. 반갑습니다.",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "저는 김민수입니다. 반갑습니다."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "저는 김민수입니다. 반갑습니다."
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "저는 김민수입니다. 반갑습니다."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "저는 김민수입니다. 반갑습니다."
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "저는 김민수입니다. 반갑습니다."
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "저는 김민수입니다. 반갑습니다."
+   }
+  ]
+ },
+ {
+  "text": "저는 한국 사람입니다. 잘 부탁드립니다.",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "저는 한국 사람입니다. 잘 부탁드립니다."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "저는 한국 사람입니다. 잘 부탁드립니다."
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "저는 한국 사람입니다. 잘 부탁드립니다."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "저는 한국 사람입니다. 잘 부탁드립니다."
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "저는 한국 사람입니다. 잘 부탁드립니다."
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "저는 한국 사람입니다. 잘 부탁드립니다."
+   }
+  ]
+ },
+ {
+  "text": "주스",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "주스."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "주스"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "주스"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "주스."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "주스"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "주스"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "주스"
+   }
+  ]
+ },
+ {
+  "text": "지구",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "지구."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "지구"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "지구"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "지구."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "지구"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "지구"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "지구"
+   }
+  ]
+ },
+ {
+  "text": "직업",
+  "variants": [
+   {
+    "tag": "原声 + 句号",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-10%",
+    "say": "직업."
+   },
+   {
+    "tag": "原声 · 更慢 -25%",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "-25%",
+    "say": "직업"
+   },
+   {
+    "tag": "男声 InJoon",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "직업"
+   },
+   {
+    "tag": "男声 + 句号",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-10%",
+    "say": "직업."
+   },
+   {
+    "tag": "原声 · 正常语速",
+    "voice": "ko-KR-SunHiNeural",
+    "rate": "+0%",
+    "say": "직업"
+   },
+   {
+    "tag": "男声 InJoon · 更慢 -25%",
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "-25%",
+    "say": "직업"
+   },
+   {
+    "tag": "男声 Hyunsu",
+    "voice": "ko-KR-HyunsuMultilingualNeural",
+    "rate": "-10%",
+    "say": "직업"
+   }
+  ]
+ }
+]
