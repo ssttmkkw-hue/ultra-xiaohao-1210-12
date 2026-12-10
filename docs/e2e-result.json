@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-10T19:30:45.292Z",
+  "chrome": "/opt/google/chrome/chrome",
+  "results": [
+    {
+      "name": "目录页打开，5 课可学 + 7 课规划",
+      "ok": true,
+      "extra": "{\"ready\":5,\"planned\":7,\"title\":\"韩语入门 · 韩老师带你学\"}"
+    },
+    {
+      "name": "没有韩语语音时显示降级横幅",
+      "ok": true,
+      "extra": "{\"has\":false,\"banner\":true}"
+    },
+    {
+      "name": "L1 从热身走到下课（无语音，每 3 题故意错一次）",
+      "ok": true,
+      "extra": "小测 5/8，★1，分支 {\"rushed\":7,\"hint\":5,\"matchWrong\":3,\"quizFail\":1}，66 步 1.2s"
+    },
+    {
+      "name": "无语音时听音题附带罗马音/口型说明",
+      "ok": true,
+      "extra": "novoice 提示 19 处"
+    },
+    {
+      "name": "L2 从热身走到下课（有语音，每 ∞ 题故意错一次）",
+      "ok": true,
+      "extra": "小测 8/8，★3，分支 {\"speedup\":1,\"challenge\":1,\"quizPass\":1}，37 步 0.6s"
+    },
+    {
+      "name": "L3 从热身走到下课（无语音，每 2 题故意错一次）",
+      "ok": true,
+      "extra": "小测 4/8，★1，分支 {\"rushed\":11,\"hint\":8,\"shadowBad\":1,\"matchWrong\":2,\"quizFail\":1}，63 步 1.0s"
+    },
+    {
+      "name": "L4 从热身走到下课（有语音，每 3 题故意错一次）",
+      "ok": true,
+      "extra": "小测 5/8，★1，分支 {\"rushed\":6,\"hint\":4,\"shadowBad\":1,\"matchWrong\":3,\"quizFail\":1}，61 步 1.0s"
+    },
+    {
+      "name": "L5 从热身走到下课（无语音，每 2 题故意错一次）",
+      "ok": true,
+      "extra": "小测 4/8，★1，分支 {\"rushed\":18,\"hint\":14,\"shadowBad\":1,\"focus\":2,\"matchWrong\":1,\"quizFail\":1}，84 步 1.5s"
+    },
+    {
+      "name": "进度写入 localStorage，目录显示已完成",
+      "ok": true,
+      "extra": "已完成 5 课，错题本 31 题，复习卡 25 张"
+    },
+    {
+      "name": "错题复习能走完，答对的题从错题本减掉",
+      "ok": true,
+      "extra": "复习前 31，复习后 25"
+    },
+    {
+      "name": "断点续学：提示从上次的环节继续",
+      "ok": true,
+      "extra": "[\"从「引导练习」继续\",\"从头开始\"]"
+    },
+    {
+      "name": "续学后从「引导练习」开始",
+      "ok": true
+    },
+    {
+      "name": "云端 AI 真实回答（需要网络）",
+      "ok": true,
+      "extra": "你听混，是因为嘴唇没动到位：发 ㅗ 时必须撅嘴前送，像吹蜡烛；发 ㅓ 时嘴唇完全放松、不圆、不撅，只张大嘴。  \n日语里没有 ㅓ，所以用「お」去套会错——试试先发「お」，再把嘴唇突然摊平、下巴略降，就是 ㅓ。  \n来，跟我做：오 → （停）→ 어（嘴唇摊平！）"
+    },
+    {
+      "name": "云端地址不可达 → 自动由脚本老师回答并提示",
+      "ok": true
+    },
+    {
+      "name": "云端超时（1.5s）→ 降级脚本老师，不卡死",
+      "ok": true
+    },
+    {
+      "name": "云端连续失败 2 次 → 开关自动切回脚本老师",
+      "ok": true,
+      "extra": "mode=script"
+    },
+    {
+      "name": "控制台无报错 / 无未捕获异常",
+      "ok": true,
+      "extra": "（云端失败用例产生的网络错误 1 条属预期，已排除）"
+    },
+    {
+      "name": "网页代码里没有任何 API key",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
