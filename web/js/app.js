@@ -442,8 +442,7 @@
   }
   /* 第 4 轮：平音/送气音听辨题的固定提示 + 对比卡（合成音里这对的差别比真人小；答错不计入过关线，见 core.isLaxAspListen） */
   function laxAspTip(item) {
-    var other = (item.opts || []).filter(function (o) { if (o === item.ko) return false; var d = H.diff(o, item.ko); return d && !d.lengthMismatch && d.cho && !d.jung && !d.jong && C.contrastFor(d.cho[0], d.cho[1]) === 'lax-asp'; })[0];
-    var pair = other ? [item.ko, other] : (CON['lax-asp'].pairs[0]);
+    var pair = C.laxAspPair(item, CON); // 会被播放：只用真词 / 常见音节、同一声音（第 5 轮）
     var c = CON['lax-asp'], more = el('div', { class: 'laxasp-card', hidden: true }, el('b', null, '📇 ' + c.title), el('p', null, c.lines[0]), el('p', null, c.alt));
     return el('div', { class: 'laxasp-tip', 'data-laxasp': 1 },
       el('span', null, '💡 平音/送气音：合成音比真人更接近，听不出来别灰心。以音调高低为准（送气音一开口调子高，平音低），自己说时用手背测气。这题答错不算进小测过关线。'), ' ',
@@ -995,11 +994,12 @@
     await teacher(s, [rep.pass ? '结业测验全部达标！入门阶段完成。' : '结业测验做完了。没达标的部分不用慌，下面是你的弱项报告：']);
     widget(s, el('div', { class: 'card exit-report', id: 'exitReport' }, el('div', { class: 'ct-title' }, '你的弱项报告'),
       Object.keys(rep.sections).map(function (k) { var x = rep.sections[k];
-        var ex = x.wrong.slice(0, 4).map(function (r) { var it = byId[r.id] || {};
+        // 第 5 轮：B 节的错题全列（最多 10 道），平音/送气音错题照样显示、标「不计入」，不会因为不计分就从报告里消失
+        var ex = x.wrong.slice(0, k === 'B' ? 10 : 4).map(function (r) { var it = byId[r.id] || {};
           if (it.t === 'free') return '还缺：' + C.checkFree(it, r.pick).missing.join('、');
           if (it.t === 'choice') return it.ko + ' 你选了 ' + r.pick + '（应为 ' + it.ans + '）';
-          return C.mistakeText({ ko: r.ko, pick: r.pick, t: r.t }); });
-        return el('div', { class: 'ex-sec' + (x.pass ? ' ok' : ' bad'), 'data-sec': k }, el('b', null, k + '. ' + SEC[k]), el('span', null, x.ok + '/' + x.n + (x.pass ? ' ✓' : ' ✗') + '（要求 ≥ ' + Math.round(x.need * 100) + '%' + (x.excused ? '；平音/送气音听错 ' + x.excused + ' 题不计入' : '') + '）'),
+          return C.mistakeText({ ko: r.ko, pick: r.pick, t: r.t }) + (r.laxAsp ? '〔平音/送气音〕' : ''); });
+        return el('div', { class: 'ex-sec' + (x.pass ? ' ok' : ' bad'), 'data-sec': k }, el('b', null, k + '. ' + SEC[k]), el('span', null, x.ok + '/' + x.n + (x.pass ? ' ✓' : ' ✗') + '（要求 ≥ ' + Math.round(x.need * 100) + '%' + (x.excused ? '；平音/送气音听错 ' + x.excused + ' 题不计入' : '') + (x.excusedRaw > x.excused ? '；另有 ' + (x.excusedRaw - x.excused) + ' 题超出上限照常计分（至少一半的题要计分）' : '') + '）'),
           ex.length ? el('small', null, ex.join('；')) : null); }),
       weakTags.length ? el('div', { class: 'ex-weak' }, el('b', null, '弱项（按错的次数）：'), weakTags.slice(0, 6).map(function (t) { var L = lessonById(LESSON_OF_TAG[t]);
         return el('div', null, C.TAG_ZH[t] + ' 错 ' + rep.tags[t] + ' 次', L ? [' → ', el('a', { href: '#/lesson/' + L.id }, '回看第 ' + L.no + ' 课')] : null); }),

@@ -24590,5 +24590,37 @@
 "asr": "안녕하세요? 처음 뵙겠습니다",
 "pad": 0.6,
 "cfg": 2
+},
+"small|080730dace.mp3": {
+"text": "교수",
+"file": "080730dace.mp3",
+"model": "small",
+"asr": "키우스",
+"pad": 0.6,
+"cfg": 2
+},
+"small|05cfd13dae.mp3": {
+"text": "어디",
+"file": "05cfd13dae.mp3",
+"model": "small",
+"asr": "어디?",
+"pad": 0.6,
+"cfg": 2
+},
+"base|080730dace.mp3": {
+"text": "교수",
+"file": "080730dace.mp3",
+"model": "base",
+"asr": "",
+"pad": 0.6,
+"cfg": 2
+},
+"base|05cfd13dae.mp3": {
+"text": "어디",
+"file": "05cfd13dae.mp3",
+"model": "base",
+"asr": "어디?",
+"pad": 0.6,
+"cfg": 2
 }
 }

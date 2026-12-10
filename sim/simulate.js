@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 模拟 4 种学生走完第 1~12 课：node sim/simulate.js [每种学生人数=200] [输出=sim/report-4.md]
+/* 模拟 4 种学生走完第 1~12 课：node sim/simulate.js [每种学生人数=200] [输出=sim/report-5.md]
  * 第 3 轮：L12（이/가、이에요/예요）；第 7 节改为对比「第 2 轮全量卡 + 每次 30 张」和「第 3 轮核心卡 + 每日 20 张积压保护」；
  *          第 8 节：入学小测建议的「快速版」对 L2 用时 / 正确率的影响。
  * 第 2 轮：新增 L6~L11 的易混点参数（ㅕ/ㅛ、ㅘ/ㅝ、收音、音变、은/는…），choice 题型，以及「隔 1/3/7 天回来复习」的间隔重复场景（第 7 节）。
@@ -14,7 +14,7 @@ for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/pe
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'web', f), 'utf8'), W, { filename: f });
 const H = W.KOHangul, C = W.KOCore, LESSONS = W.KO_LESSONS, WORDS = W.KO_WORDS;
 const N = +process.argv[2] || 200;
-const OUT = process.argv[3] || path.join(__dirname, 'report-4.md');
+const OUT = process.argv[3] || path.join(__dirname, 'report-5.md');
 
 /* ───── 学生模型（假设） ─────
  * tagErr：遇到某类易混点时第一次答错的概率。base：其他原因（手滑、没认出字形）的错误率。
@@ -192,7 +192,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const f1 = x => (Math.round(x * 10) / 10).toFixed(1), f0 = x => String(Math.round(x)), P = x => Math.round(x * 100) + '%';
 const md = [];
 const summary = {};
-md.push('# 模拟验证报告 · 第 3 轮', '', `生成：\`node sim/simulate.js ${N}\`（${new Date().toISOString().slice(0, 10)}）。每种学生模拟 ${N} 人，按顺序上第 1～${LESSONS.length} 课（错题本跨课累积，热身题从错题本抽）。`, '',
+md.push('# 模拟验证报告 · 第 5 轮', '', `生成：\`node sim/simulate.js ${N}\`（${new Date().toISOString().slice(0, 10)}）。每种学生模拟 ${N} 人，按顺序上第 1～${LESSONS.length} 课（错题本跨课累积，热身题从错题本抽）。`, '',
   '> 学生模型是**参数化假设**（见 `sim/simulate.js` 顶部 PROFILES 注释），用来暴露课件结构问题（哪里会卡、哪里拖沓、分支有没有被触发），不代表真实学习者的成绩。时间模型：读老师气泡按每秒 5～10 字，听一次音 1.2 秒，作答时间按学生类型取均匀分布。', '');
 md.push('## 学生模型', '', '| 学生 | 基础失误 | ㅓ/ㅗ | ㅡ/ㅜ | 平/送气 | 平/紧 | 送气/紧 | ㅕ/ㅛ | 收音ㄴㅁㅇ | 收音ㄱㄷㅂ | 音变 | 은/는 | 提示后错误率×| 作答时间 |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const [pid, p] of Object.entries(PROFILES)) md.push(`| ${p.name} | ${P(p.base)} | ${P(p.tagErr['eo-o'])} | ${P(p.tagErr['eu-u'])} | ${P(p.tagErr['lax-asp'])} | ${P(p.tagErr['lax-tense'])} | ${P(p.tagErr['asp-tense'])} | ${P(p.tagErr['yeo-yo'])} | ${P(p.tagErr['jong-nasal'])} | ${P(p.tagErr['jong-stop'])} | ${P(p.tagErr.rule)} | ${P(p.tagErr.particle)} | ${p.learn}${p.stuck ? '（ㅓ/ㅗ、ㅕ/ㅛ、平/紧 ×0.97）' : ''} | ${p.rt[0] / 1000}–${p.rt[1] / 1000}s |`);

@@ -36,8 +36,8 @@
   "why": "small + base 都一致"
  },
  "어디": {
-  "voice": "ko-KR-InJoonNeural",
-  "rate": "-10%",
+  "voice": "ko-KR-SunHiNeural",
+  "rate": "+0%",
   "say": "어디",
   "why": "small + base 都一致"
  },

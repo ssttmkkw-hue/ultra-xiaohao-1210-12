@@ -332,6 +332,18 @@ EXIT.said.forEach(x => { const w = 'exit.said.' + x.ko, said = '[' + H.pronounce
   check(JSON.stringify(r.tags) === '{"eo-o":1}' && !r.sections.A.pass && r.sections.B.pass && !r.pass, 'scoreExit', '弱项只按实际错项的易混点计（不算其他干扰项、不算「其他」）：' + JSON.stringify(r.tags)); })();
 
 // ── 第 4 轮：音频风险 ──
+// 第 5 轮：平音/送气音错题「不计入」有上限——B 节 10 题全是这类错题不能判通过；错题照样进弱项报告
+(() => { const recs = Array.from({ length: 10 }, (_, i) => ({ sec: 'B', ok: false, laxAsp: true, tag: 'lax-asp', id: 'X' + i }));
+  const r = C.scoreExit(recs, EXIT), b = r.sections.B;
+  check(!b.pass && b.graded >= 5 && b.excused === 5 && b.wrong.length === 10 && r.tags['lax-asp'] === 10, 'scoreExit.laxAsp', 'B 节全是平音/送气音错题时应判未通过、至少一半计分、错题全进报告：' + JSON.stringify({ pass: b.pass, graded: b.graded, excused: b.excused, wrong: b.wrong.length, tags: r.tags }));
+  const r2 = C.scoreExit(recs.map((x, i) => Object.assign({}, x, { ok: i >= 2 })), EXIT); // 错 2 道（都是平/送气）→ 8/8 计分题全对
+  check(r2.sections.B.pass && r2.sections.B.excused === 2, 'scoreExit.laxAsp', '错 2 道平音/送气音、其余全对应通过：' + JSON.stringify(r2.sections.B));
+  check(C.capExcused(1, 1) === 0 && C.capExcused(8, 4) === 4 && C.capExcused(8, 6) === 4 && C.capExcused(0, 0) === 0, 'capExcused', '上限：至少一半（且 ≥ 1 题）计分'); })();
+// 第 5 轮：成组交替播放的最小对立（对比卡、结业 B、入学小测）里不能男女声混用（学生会把音色差异当成发音差异）
+(() => { const A = W.KO_AUDIO || {}, vo = x => ((A.overrides || {})[x] || {}).voice || A.voice;
+  const groups = []; Object.entries(CON).forEach(([k, c]) => (c.pairs || []).forEach(p => groups.push(['contrast.' + k, p])));
+  EXIT.listen.forEach(t => groups.push(['exit.listen', t])); PLACE.listen.forEach(it => groups.push(['placement.' + it.id, it.pair || it.seq || []]));
+  groups.forEach(([g, p]) => { const vs = new Set(p.filter(x => (A.files || {})[x]).map(vo)); check(vs.size <= 1, g, `「${p.join(' / ')}」成组播放但用了不同声音：${[...vs].join('、')}`); }); })();
 // ① 自动修复后仍可疑的音频（manifest.suspect）不能当听音 / 听写题的题干（只能靠耳朵答的题）
 const SUSPECT = (W.KO_AUDIO && W.KO_AUDIO.suspect) || [];
 for (const L of LESSONS) for (const [st, steps] of Object.entries(L.stages)) steps.forEach((s0, i) => (s0.set || []).forEach((it, j) => {
@@ -341,12 +353,16 @@ for (const L of LESSONS) for (const [st, steps] of Object.entries(L.stages)) ste
 Object.entries(CON).forEach(([k, c]) => { if (!c.same) c.pairs.forEach(p => p.forEach(x => check(C.okForListen(x), 'contrast.' + k, `「${x}」是非词 / 不常见音节，但对比卡会播放它（换成真词，或加进 words.js 的 KO_LEX）`))); });
 EXIT.listen.forEach(t => t.forEach(x => check(C.okForListen(x), 'exit.listen', `「${x}」是非词 / 不常见音节，结业测验 B 会播放它`)));
 PLACE.listen.forEach(it => (it.pair || it.seq || []).forEach(x => check(C.okForListen(x), 'placement.' + it.id, `「${x}」是非词 / 不常见音节，入学小测会播放它`)));
-// ③ KO_LEX 里的词用到的都是合法音节；运行时生成的听音题干扰项只用真词（固定种子抽查）
+// ③ KO_LEX 里的词用到的都是合法音节；运行时生成的复习题保持第 3 轮的听音 / 看字交替（第 4 轮曾把大部分改成看字题，第 5 轮撤回）：
+//    听音题占比 ≥ 40%、题干不是可疑音频、干扰项优先真词（有真词变体时至少用上 1 个）
 (W.KO_LEX || []).forEach(w => check(H.syllables(w).every(H.isSyllable), 'KO_LEX', `「${w}」不是合法韩文`));
-(() => { let bad = 0; for (const L of LESSONS) for (let seed = 1; seed <= 5; seed++) { const rng = C.rngFrom(seed), al = C.allowedLetters(LESSONS, L.no);
+(() => { let n = 0, listen = 0, sus = 0, noReal = 0; for (const L of LESSONS) for (let seed = 1; seed <= 5; seed++) { const rng = C.rngFrom(seed), al = C.allowedLetters(LESSONS, L.no - 1);
   const wb = Object.keys(WORDS).filter(w => WORDS[w].L < L.no).map(w => ({ ko: w, n: 1 }));
-  C.buildReview(wb, L.no, LESSONS, WORDS, rng, 3).forEach(it => { if (it.t === 'listen') it.opts.forEach(o => { if (o !== it.ko && !C.okForListen(o)) bad++; }); }); }
-  check(bad === 0, 'buildReview', `热身复习的听音题里出现了 ${bad} 个非词干扰项`); })();
+  C.buildReview(wb, L.no, LESSONS, WORDS, rng, 3).forEach(it => { n++; if (it.t !== 'listen') return; listen++; if (SUSPECT.includes(it.ko)) sus++;
+    if (C.realDistractors(it.ko, al).length && !it.opts.some(o => o !== it.ko && C.okForListen(o))) noReal++; }); }
+  check(n > 0 && listen / n >= 0.4, 'buildReview', `热身复习里听音题只占 ${listen}/${n}（应接近一半，第 3 轮的 i % 2 交替）`);
+  check(sus === 0, 'buildReview', `热身复习有 ${sus} 道听音题的题干是可疑音频`);
+  check(noReal === 0, 'buildReview', `热身复习有 ${noReal} 道听音题明明有真词干扰项却全用了非词`); })();
 
 // ── 第 3 轮：提问命中收音 / 音变 → 附规则卡 ──
 [['한국어 为什么读 한구거？', 'rule:liaison'], ['감사합니다 的 합 怎么读', 'rule:nasal'], ['学校 학교 的收音是什么', 'jong:ㄱ'], ['什么是连音', 'rule:liaison'], ['ㅓ 和 ㅗ 怎么分', '']]

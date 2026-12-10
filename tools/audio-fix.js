@@ -5,7 +5,9 @@
  *   node tools/audio-fix.js --pick   → tools/audio-overrides.json（文本 → {voice, rate, say}，gen-audio.py 按它生成）
  *                                      + tools/audio-fix-result.json（每条每个变体的识别结果，audio-qa.js 写进报告顶部）
  * 变体按偏好顺序：原声加句号 → 原声更慢 → 男声 InJoon → 男声加句号 → 原声正常语速 → InJoon 更慢 → 男声 Hyunsu。选第一个「两个模型都一致」的；
- * 都不行就保留原音频，标为「仍可疑」→ 课件里换词或不在听音题里播放（validate.js 检查）。 */
+ * 都不行就保留原音频，标为「仍可疑」→ 课件里换词或不在听音题里播放（validate.js 检查）。
+ * 第 5 轮：会被「成组交替播放」的词（对比卡最小对立、结业测验 B、入学小测）优先选原声（SunHi）版本，
+ * 避免同一组里男女声混用——学生会把音色差异当成发音差异。其余词不改（교수 的原声版在主识别里不一致，换回去反而更差）。 */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { same, cer } = require('./asr-judge');
@@ -33,6 +35,11 @@ if (!process.argv.includes('--pick')) {
   console.log('可疑条目 ' + list.length + ' 条，候选变体 ' + list.reduce((n, x) => n + x.variants.length, 0) + ' 个 → tools/audio-fix-list.json');
   process.exit(0);
 }
+const GROUPED = (() => { const vm = require('vm'), W = {}; W.window = W; vm.createContext(W); const web = path.join(__dirname, '..', 'web');
+  for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/tests.js']) vm.runInContext(fs.readFileSync(path.join(web, f), 'utf8'), W);
+  const g = new Set(); Object.values(W.KO_CONTRASTS || {}).forEach(c => (c.pairs || []).forEach(p => p.forEach(x => g.add(x))));
+  ((W.KO_EXIT || {}).listen || []).forEach(t => t.forEach(x => g.add(x))); ((W.KO_PLACEMENT || {}).listen || []).forEach(it => (it.pair || it.seq || []).forEach(x => g.add(x)));
+  return g; })();
 const list = JSON.parse(fs.readFileSync(LIST, 'utf8')), raw = JSON.parse(fs.readFileSync(RAW, 'utf8'));
 const ovr = {}, res = [];
 for (const it of list) {
@@ -41,8 +48,10 @@ for (const it of list) {
     return { tag: v.tag, voice: v.voice, rate: v.rate, say: v.say, small: a ? a.asr : null, base: b ? b.asr : null,
       okS: !!a && same(it.text, a.asr), okB: !!b && same(it.text, b.asr), cerS: a ? +cer(it.text, a.asr).toFixed(2) : 1 };
   });
-  const win = tries.find(t => t.okS && t.okB) || null;
-  const half = !win && tries.find(t => (t.okS || t.okB) && t.cerS <= 0.25);
+  // 第 5 轮：成组播放的词，同样「识别一致」时优先原声（SunHi 女声，只改语速 / 加句号）；原声版本都不行才换男声
+  const firstSun = f => (GROUPED.has(it.text) && tries.find(t => t.voice === SUN && f(t))) || tries.find(f) || null;
+  const win = firstSun(t => t.okS && t.okB);
+  const half = !win && firstSun(t => (t.okS || t.okB) && t.cerS <= 0.25);
   const pick = win || half || null;
   const unchanged = !!pick && pick.voice === SUN && pick.rate === '-10%' && pick.say === it.text; // 和原音频是同一个文件：只是 ASR 第二次识别对了
   if (pick && !unchanged) ovr[it.text] = { voice: pick.voice, rate: pick.rate, say: pick.say, why: win ? 'small + base 都一致' : '一个模型一致、另一个只差 1 个字母左右' };
