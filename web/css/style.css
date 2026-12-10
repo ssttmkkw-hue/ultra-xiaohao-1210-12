@@ -194,3 +194,57 @@ body.in-lesson main { padding: 0; max-width: 780px; }
   .ex .big { font-size: 40px; }
   .classroom { height: calc(100dvh - 86px); }
 }
+
+/* ── 第 2 轮 ── */
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn.ghost { background: transparent; border-style: dashed; color: var(--muted); font-size: 14px; }
+.btn.due { border-color: var(--warn); color: var(--warn); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; }
+.stat b { font-size: 17px; } .stat small { color: var(--muted); }
+.lesson-card .lc-title { color: var(--ink); text-decoration: none; }
+.lesson-card .lc-title:hover h3 { color: var(--pri); }
+.lc-hook { font-size: 13px; margin: 2px 0 6px; color: var(--ink); background: #fff8ea; border-radius: 8px; padding: 4px 8px; }
+.lc-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+/* 字母卡折叠 */
+.lc-gist { margin-top: 8px; font-size: 15px; }
+.lc-trap { margin-top: 4px; font-size: 14px; color: var(--bad); }
+details.more { margin-top: 6px; }
+details.more summary { cursor: pointer; color: var(--pri); font-size: 14px; }
+details.more dl { margin-top: 6px; }
+.jong-card .glyph small { display: block; font-size: 11px; color: var(--muted); line-height: 1; }
+.jamo.jong { background: #fff3d6; }
+.jamo.big2 { font-size: 26px; }
+.arrow { color: var(--muted); font-size: 13px; }
+/* 音变、对话、对照、解锁 */
+.rule-row, .dl-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--line); flex-wrap: wrap; }
+.rule-row:first-of-type, .dl-row:first-of-type { border-top: 0; }
+.said { font-size: 20px; color: var(--pri); }
+.dl-row { align-items: flex-start; }
+.dl-row .who { min-width: 84px; font-size: 13px; color: var(--muted); padding-top: 6px; }
+.ko-btn.line { font-size: 18px; text-align: left; }
+.gloss table { border-collapse: collapse; margin-top: 8px; }
+.gloss td { border: 1px solid var(--line); padding: 4px 12px; text-align: center; }
+.gloss td.ko { font-size: 20px; } .gloss td.ja { color: var(--ja); }
+.msg.hook .bubble { background: #fff8ea; border-color: #f0d9a8; }
+.tag.hook { background: #ffe7b3; color: #8a5a00; }
+.msg.unlock .bubble { background: #eef7ee; }
+.card.unlock .unlock-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.ul-item { border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.ul-item .ko { font-size: 22px; }
+.rr.hidden { visibility: hidden; }
+/* 听写降难 */
+.syl-boxes { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+.sbox { min-width: 44px; height: 30px; border: 2px dashed #c9c2b5; border-radius: 8px; display: inline-grid; place-items: center; font-size: 13px; color: var(--pri); }
+.sbox.given { border-style: solid; border-color: var(--pri); }
+/* 云端校验 */
+.verify { margin-top: 6px; font-size: 12px; padding: 3px 8px; border-radius: 8px; }
+.verify.ok { color: var(--ok); background: #eaf6ef; }
+.verify.warn { color: #8a4b00; background: #fff1d6; }
+/* 复习卡 */
+.due-line b { color: var(--warn); }
+.boxes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 6px; text-align: center; display: flex; flex-direction: column; }
+.box small { font-size: 11px; color: var(--muted); }
+.chip.due { border-color: var(--warn); background: #fff8ea; }
+.ct-title { font-weight: 700; margin-bottom: 6px; }

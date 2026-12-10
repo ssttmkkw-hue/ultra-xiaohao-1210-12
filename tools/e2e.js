@@ -2,8 +2,12 @@
 /* 无头浏览器端到端测试（零依赖）：直接用 Chrome DevTools Protocol 驱动本机 Chrome/Chromium。
  *   node tools/e2e.js            # 全部用例
  *   CHROME=/path/to/chrome node tools/e2e.js
- * 用例：
- *   1. 目录页能打开、5 课可点、6~12 课显示规划
+ * 用例（第 2 轮扩充）：
+ *   0. 预生成 mp3 能播放；把 web/audio 目录临时改名（= 删掉音频）后整课仍能走完（降级 speechSynthesis / 文字）
+ *   1. 目录页能打开、11 课可上、第 12 课显示规划；学习统计；「我会了，跳过」/「重做本课」
+ *   8. 讲解段「我会了，跳到练习」；字母卡默认折叠
+ *   9. 复习页显示「今天到期 N 张」，做完后到期时间被更新
+ *  10. 老师气泡不连续重复同一句；云端回复的罗马音被规则核对
  *   2. 每课从头走到下课（file:// 打开，?fast=1 去掉动画）；一部分题故意先答错，覆盖提示/给答案/重出/放慢分支
  *   3. 控制台无报错、无未捕获异常
  *   4. 没有韩语语音时显示降级说明
@@ -24,7 +28,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function launch() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ux12-chrome-'));
-  const p = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const p = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: true }); // 独立进程组：结束时连同渲染/GPU 子进程一起杀掉
   const ws = await new Promise((res, rej) => {
     let buf = ''; const t = setTimeout(() => rej(new Error('Chrome 启动超时')), 20000);
     p.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(t); res(m[1]); } });
@@ -39,7 +43,7 @@ class CDP {
   send(method, params = {}, sessionId) { const id = ++this.id; this.sock.send(JSON.stringify({ id, method, params, sessionId })); return new Promise((res, rej) => this.cbs.set(id, { res, rej })); }
 }
 
-let cdp, sid; const errors = [], logs = [];
+let cdp, sid, audioHidden = false, allBubbles = 0; const errors = [], logs = [], dupBubbles = [];
 async function evaluate(expr) {
   const r = await cdp.send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }, sid);
   if (r.exceptionDetails) throw new Error('页面执行出错：' + (r.exceptionDetails.exception && r.exceptionDetails.exception.description || r.exceptionDetails.text));
@@ -72,6 +76,12 @@ const STEP = `(function (wrongEvery) {
   function click(sel) { var b = q(sel); if (!b || b.disabled) return false; b.click(); return true; }
   switch (it.t) {
     case 'poll': click('[data-i="0"]'); return 'poll';
+    case 'choice': {
+      var ans = it.ans || it.ko, pickV = ans;
+      if (wantWrong) { var wb = Array.prototype.slice.call(card.querySelectorAll('.opt[data-v]')).filter(function (b) { return b.dataset.v !== ans && !b.disabled; })[0]; if (wb) pickV = wb.dataset.v; }
+      var ob = Array.prototype.slice.call(card.querySelectorAll('.opt[data-v]')).filter(function (b) { return b.dataset.v === pickV; })[0]; if (ob && !ob.disabled) ob.click();
+      return 'choice' + (pickV === ans ? '' : ':wrong');
+    }
     case 'listen': case 'read': {
       var target = it.ko;
       if (wantWrong) { var w = Array.prototype.slice.call(card.querySelectorAll('.opt[data-v]')).filter(function (b) { return b.dataset.v !== it.ko && !b.disabled; })[0]; if (w) target = w.dataset.v; }
@@ -80,7 +90,7 @@ const STEP = `(function (wrongEvery) {
     case 'build': {
       var d = H.decompose(it.ko), v = d.jung;
       if (wantWrong) v = it.vs.filter(function (x) { return x !== d.jung; })[0];
-      click('.tile[data-c="' + d.cho + '"]'); click('.tile[data-v="' + v + '"]'); click('[data-confirm]'); return 'build' + (wantWrong ? ':wrong' : '');
+      click('.tile[data-c="' + d.cho + '"]'); click('.tile[data-v="' + v + '"]'); if (it.js) click('.tile[data-j="' + d.jong + '"]'); click('[data-confirm]'); return 'build' + (wantWrong ? ':wrong' : '');
     }
     case 'word': {
       var syl = H.syllables(it.ko); if (wantWrong) syl = syl.slice().reverse(); if (wantWrong && syl.join('') === it.ko) syl = [it.tiles.filter(function (t) { return H.syllables(it.ko).indexOf(t) < 0; })[0]].concat(syl.slice(1));
@@ -89,7 +99,7 @@ const STEP = `(function (wrongEvery) {
       click('[data-confirm]'); return 'word' + (wantWrong ? ':wrong' : '');
     }
     case 'match': {
-      var lab = function (k) { return it.by === 'rr' ? H.romanize(k) : window.KO_WORDS[k].zh; };
+      var lab = function (k) { return it.by === 'rr' ? H.romanize(k) : (window.KO_WORDS[k] || window.KO_CHUNKS[k]).zh; };
       var left = Array.prototype.slice.call(card.querySelectorAll('[data-ko]')).filter(function (b) { return !b.disabled; });
       if (!left.length) return 'wait';
       var k = left[0].dataset.ko; left[0].click();
@@ -105,14 +115,14 @@ const STEP = `(function (wrongEvery) {
   return 'unknown:' + it.t;
 })`;
 
-async function runLesson(id, wrongEvery, novoice, maxSteps = 3000) {
-  await goto(INDEX + '?fast=1' + (novoice ? '&novoice=1' : '') + '#/lesson/' + id);
+async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') {
+  await goto(INDEX + '?fast=1' + (novoice ? '&novoice=1' : '') + extra + '#/lesson/' + id);
   await evaluate('window.__solve = null; true');
-  const t0 = Date.now(); let steps = 0, last = '', same = 0;
+  const t0 = Date.now(); let steps = 0, last = '', sameSince = 0; // 30 秒没有任何进展才算卡住
   while (steps++ < maxSteps) {
     const r = await evaluate(STEP + '(' + wrongEvery + ')');
     if (r === 'finished') break;
-    if (r === last && (r === 'wait' || r === 'busy')) { if (++same > 400) { const st = await evaluate(`JSON.stringify({ unit: window.__ko.session.unit, chatTail: document.getElementById('chat').innerText.slice(-200) })`); throw new Error(id + ' 卡住了（一直 ' + r + '）' + st.slice(0, 600) + ' errors=' + errors.slice(-3).join(' | ')); } } else same = 0;
+    if (r === last && (r === 'wait' || r === 'busy')) { if (Date.now() - sameSince > 30000) { const st = await evaluate(`JSON.stringify({ unit: window.__ko.session.unit, chatTail: document.getElementById('chat').innerText.slice(-200) })`); throw new Error(id + ' 卡住了（一直 ' + r + '）' + st.slice(0, 600) + ' errors=' + errors.slice(-3).join(' | ')); } } else sameSince = Date.now();
     last = r; await sleep(r === 'wait' || r === 'busy' ? 40 : 15);
   }
   const fin = await evaluate('window.__ko.finished');
@@ -130,7 +140,7 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 3000) {
     cdp.handlers.push(m => {
       if (m.method === 'Runtime.exceptionThrown') errors.push('exception: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
       if (m.method === 'Runtime.consoleAPICalled' && (m.params.type === 'error' || m.params.type === 'assert')) errors.push('console.error: ' + m.params.args.map(a => a.value ?? a.description).join(' '));
-      if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') { const e = m.params.entry; (/fcapp\.run|invalid\.invalid|127\.0\.0\.1/.test(e.url || e.text) ? logs : errors).push('log.error: ' + e.text + ' ' + (e.url || '')); }
+      if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') { const e = m.params.entry; (/fcapp\.run|invalid\.invalid|127\.0\.0\.1/.test(e.url || e.text) || (audioHidden && /\/audio\//.test(e.url || '')) ? logs : errors).push('log.error: ' + e.text + ' ' + (e.url || '')); }
     });
     await cdp.send('Page.enable', {}, sid); await cdp.send('Runtime.enable', {}, sid); await cdp.send('Log.enable', {}, sid);
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 1, mobile: false }, sid);
@@ -138,9 +148,44 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 3000) {
     // 1 目录
     await goto(INDEX + '?fast=1');
     await evaluate('localStorage.clear(); true'); await goto(INDEX + '?fast=1');
-    const cat = await evaluate(`({ ready: document.querySelectorAll('a.lesson-card').length, planned: document.querySelectorAll('.lesson-card.planned').length, title: document.title })`);
-    ok('目录页打开，5 课可学 + 7 课规划', cat.ready === 5 && cat.planned === 7, JSON.stringify(cat));
+    const cat = await evaluate(`({ ready: document.querySelectorAll('.lesson-card:not(.planned)').length, planned: document.querySelectorAll('.lesson-card.planned').length, stats: !!document.getElementById('stats'), hooks: document.querySelectorAll('.lc-hook').length })`);
+    ok('目录页打开，11 课可学 + 1 课规划，每课有动机说明，有学习统计', cat.ready === 11 && cat.planned === 1 && cat.stats && cat.hooks === 11, JSON.stringify(cat));
     await shot('catalog-desktop', 1280, 860);
+    // 跳课：「我会了，跳过」→ 标记跳过、内容进复习卡；按钮变成「重做本课」
+    await evaluate(`document.querySelector('.lesson-card[data-id="L6"] [data-act="skip"]').click(); true`);
+    const sk = await evaluate(`({ status: document.querySelector('.lesson-card[data-id="L6"] .lc-status').textContent, btn: document.querySelector('.lesson-card[data-id="L6"] [data-act="open"]').textContent, cards: Object.keys(JSON.parse(localStorage.getItem('koux12.v1')).srs).filter(k => k.startsWith('L:ㅕ')).length })`);
+    ok('目录「我会了，跳过」：标记已跳过、本课字母进复习卡、可「重做本课」', sk.status === '已跳过' && sk.btn === '重做本课' && sk.cards === 1, JSON.stringify(sk));
+    await evaluate('localStorage.clear(); true');
+
+    // 0 音频：mp3 能播
+    await goto(INDEX + '?fast=1#/lesson/L1');
+    await waitFor(`window.__ttsLog && window.__ttsLog.some(x => x.src === 'mp3')`, 12000).catch(() => {});
+    const au = await evaluate(`({ source: KOTTS.source(), log: window.__ttsLog.slice(0, 4), files: Object.keys(KO_AUDIO.files).length })`);
+    for (let i = 0; i < 60 && !(await evaluate(`!!document.querySelector('.letter-card')`)); i++) { await evaluate(STEP + '(0)'); await sleep(40); }
+    const n0a = await evaluate(`window.__ttsLog.length`);
+    await evaluate(`document.querySelector('.letter-card button.play').click(); true`);
+    await waitFor(`window.__ttsLog.length > ${n0a}`, 8000).catch(() => {});
+    const clicked = await evaluate(`window.__ttsLog.slice(${n0a})`);
+    ok('音频：点字母卡「🔊」播放的是预生成 mp3', au.source === 'mp3' && clicked.some(x => x.src === 'mp3'), `source=${au.source}，清单 ${au.files} 条，点击后：${JSON.stringify(clicked)}`);
+    const folded = await evaluate(`(function(){ var d = document.querySelector('.letter-card details.more'); return !!d && !d.open && !!document.querySelector('.letter-card .lc-gist'); })()`);
+    ok('字母卡默认折叠成「一行要点 + 展开详情」', folded);
+    // 讲解段「我会了，跳到练习」
+    await waitFor(`!!document.getElementById('skipBtn')`, 5000).catch(() => {});
+    await evaluate(`document.getElementById('skipBtn') && document.getElementById('skipBtn').click(); true`);
+    await waitFor(`document.querySelector('.stages li.now') && document.querySelector('.stages li.now').dataset.stage === 'guided'`, 8000)
+      .then(() => ok('讲解段「我会了，跳到练习」→ 直接进入引导练习', true), () => ok('讲解段「我会了，跳到练习」', false));
+    await evaluate('localStorage.clear(); true');
+
+    // 0b 删掉音频目录后整课仍可用
+    const AUD = path.join(ROOT, 'web', 'audio'), AUDBAK = path.join(ROOT, 'web', 'audio.e2e-hidden');
+    fs.renameSync(AUD, AUDBAK); audioHidden = true;
+    try {
+      const r = await runLesson('L2', 3, false);
+      const src = await evaluate(`({ source: KOTTS.source(), mp3: window.__ttsLog.filter(x => x.src === 'mp3').length })`);
+      ok('删掉 web/audio 后：L2 仍能从头走到下课，不再尝试 mp3（降级到浏览器语音 / 文字说明）', src.source !== 'mp3' && src.mp3 === 0, `小测 ${r.quiz.score}/${r.quiz.total}，发音来源=${src.source}`);
+    } catch (e) { ok('删掉 web/audio 后整课仍可用', false, e.message); }
+    finally { fs.renameSync(AUDBAK, AUD); audioHidden = false; }
+    await evaluate('localStorage.clear(); true');
 
     // 4 语音 & 无语音降级（?novoice=1 模拟没有韩语声音的浏览器）
     const realVoice = await evaluate(`new Promise(r => setTimeout(() => r({ has: KOTTS.hasVoice(), name: KOTTS.voiceName() }), 1700))`);
@@ -149,18 +194,23 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 3000) {
     const voice = await evaluate(`new Promise(r => setTimeout(() => r({ has: KOTTS.hasVoice(), banner: !document.getElementById('voiceBanner').hidden }), 1700))`);
     ok('没有韩语语音时显示降级横幅', !voice.has && voice.banner, JSON.stringify(voice));
 
-    // 2 五课走完（交替：全对 / 每 3 题先错一次 / 每 2 题先错一次）
-    const plan = { L1: 3, L2: 0, L3: 2, L4: 3, L5: 2 }, novoiceRun = { L1: 1, L3: 1, L5: 1 };
+    // 2 十一课走完（交替：全对 / 每 3 题先错一次 / 每 2 题先错一次；一部分无语音）
+    const plan = { L1: 3, L2: 0, L3: 2, L4: 3, L5: 2, L6: 3, L7: 2, L8: 3, L9: 2, L10: 3, L11: 0 }, novoiceRun = { L1: 1, L3: 1, L5: 1, L9: 1 };
     for (const id of Object.keys(plan)) {
       try {
         const r = await runLesson(id, plan[id], novoiceRun[id]);
-        ok(`${id} 从热身走到下课（${novoiceRun[id] ? '无语音' : '有语音'}，每 ${plan[id] || '∞'} 题故意错一次）`, true, `小测 ${r.quiz.score}/${r.quiz.total}，★${r.stars}，分支 ${JSON.stringify(r.events)}，${r.steps} 步 ${(r.ms / 1000).toFixed(1)}s`);
+        ok(`${id} 从热身走到下课（${novoiceRun[id] ? '无语音' : 'mp3'}，每 ${plan[id] || '∞'} 题故意错一次）`, true, `小测 ${r.quiz.score}/${r.quiz.total}，★${r.stars}，分支 ${JSON.stringify(r.events)}，${r.steps} 步 ${(r.ms / 1000).toFixed(1)}s`);
+        // 老师气泡：同一句话不连续出现
+        const rep = await evaluate(`(function(){ var t = Array.from(document.querySelectorAll('.msg.teacher .txt')).map(x => x.textContent), d = []; for (var i = 1; i < t.length; i++) if (t[i] === t[i-1] && t[i].length > 1) d.push(t[i]); return { n: t.length, dup: d }; })()`);
+        allBubbles += rep.n; dupBubbles.push(...rep.dup.map(x => id + ':' + x));
+        if (id === 'L8') await shot('lesson-L8-jong', 1280, 860);
         if (id === 'L1') {
           const nv = await evaluate(`document.querySelectorAll('.novoice').length`);
           ok('无语音时听音题附带罗马音/口型说明', nv > 0, 'novoice 提示 ' + nv + ' 处');
         }
       } catch (e) { ok(`${id} 从热身走到下课`, false, e.message); }
     }
+    ok('老师气泡没有连续重复的句子（全部 11 课）', dupBubbles.length === 0, `共 ${allBubbles} 个老师气泡` + (dupBubbles.length ? '，重复：' + dupBubbles.slice(0, 5).join(' | ') : ''));
     // 中途截图：L3 讲解段
     await goto(INDEX + '?fast=1#/lesson/L3');
     for (let i = 0; i < 40; i++) { const r = await evaluate(STEP + '(0)'); if (await evaluate(`!!document.querySelector('.letter-card')`) && i > 12) break; await sleep(30); }
@@ -173,9 +223,24 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 3000) {
     // 5 进度 & 错题本
     await goto(INDEX + '?fast=1#/');
     const prog = await evaluate(`({ store: JSON.parse(localStorage.getItem('koux12.v1')), done: document.querySelectorAll('.lesson-card.done').length })`);
-    ok('进度写入 localStorage，目录显示已完成', prog.done === 5 && Object.keys(prog.store.done).length === 5, `已完成 ${prog.done} 课，错题本 ${prog.store.wrongBook.length} 题，复习卡 ${Object.keys(prog.store.cards).length} 张`);
+    ok('进度写入 localStorage，目录显示已完成', prog.done === 11 && Object.keys(prog.store.done).length === 11, `已完成 ${prog.done} 课，错题本 ${prog.store.wrongBook.length} 题，复习卡 ${Object.keys(prog.store.srs).length} 张`);
+    // 9 间隔重复：复习页显示到期卡，做完后到期时间更新
+    await evaluate(`(function(){ var s = JSON.parse(localStorage.getItem('koux12.v1')); var ids = Object.keys(s.srs); ids.slice(0, 40).forEach(function (id, i) { if (i % 2 === 0) s.srs[id].due = Date.now() - 3600e3; }); localStorage.setItem('koux12.v1', JSON.stringify(s)); return true; })()`);
     await goto(INDEX + '?fast=1#/review');
+    const before = await evaluate(`({ line: document.getElementById('dueLine').textContent, srs: JSON.parse(localStorage.getItem('koux12.v1')).srs, now: Date.now() })`);
+    const dueBefore = Object.keys(before.srs).filter(k => before.srs[k].due <= before.now);
+    ok('复习页显示「今天到期 N 张」', /今天到期 \d+ 张/.test(before.line) && dueBefore.length > 0, before.line.slice(0, 80));
     await shot('review-desktop', 1280, 860);
+    await evaluate(`document.getElementById('startSrs').click(); true`);
+    await sleep(200); await evaluate('window.__solve = null; true');
+    let srsDone = false;
+    for (let i = 0; i < 2500; i++) { srsDone = await evaluate(`!!document.getElementById('backReview')`); if (srsDone) break; await evaluate(STEP + '(4)'); await sleep(15); }
+    const after = await evaluate(`({ srs: JSON.parse(localStorage.getItem('koux12.v1')).srs, now: Date.now() })`);
+    const reviewed = dueBefore.filter(k => after.srs[k] && after.srs[k].reps > (before.srs[k].reps || 0));
+    const moved = reviewed.filter(k => after.srs[k].due > before.now);
+    ok('做完复习：每张答过的卡到期时间都被更新（答对推后 1~30 天，答错 10 分钟后）', srsDone && reviewed.length > 0 && moved.length === reviewed.length,
+      `到期 ${dueBefore.length} 张，本次复习 ${reviewed.length} 张，到期时间更新 ${moved.length} 张；示例 ${reviewed.slice(0, 3).map(k => k + ' 盒' + before.srs[k].box + '→' + after.srs[k].box).join('，')}`);
+    await goto(INDEX + '?fast=1#/review');
     const hasWrong = await evaluate(`!!Array.from(document.querySelectorAll('button')).find(b => b.textContent === '开始错题复习')`);
     if (hasWrong) {
       await evaluate(`Array.from(document.querySelectorAll('button')).find(b => b.textContent === '开始错题复习').click(); true`);
@@ -207,6 +272,8 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 3000) {
       cloudOk = !cloudText.startsWith('FALLBACK');
     } catch (e) { cloudText = e.message; }
     ok('云端 AI 真实回答（需要网络）', cloudOk, cloudText.slice(0, 160));
+    const chk = await evaluate(`({ checks: (window.__ko.cloudChecks || []).length, badge: !!document.querySelector('.verify'), unit: KOCore.checkReply('입니다 (ipnida) 读 [입니다]').length })`);
+    ok('云端回复经过规则核对（气泡下显示核对结果；错误罗马音会被标出）', (!cloudOk || chk.checks > 0) && chk.unit >= 1, JSON.stringify(chk));
 
     // 坏地址 → 降级
     await evaluate(`window.KO_CLOUD_ENDPOINT = 'https://invalid.invalid/'; var s=document.getElementById('teacherMode'); s.value='cloud'; s.dispatchEvent(new Event('change')); window.__ko.session.cloudFails = 0; true`);
@@ -232,7 +299,10 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 3000) {
     const leak = require('child_process').execSync(`grep -rEn "sk-[A-Za-z0-9]{16,}|api[_-]?key\\s*[:=]\\s*['\\"][A-Za-z0-9]" ${path.join(ROOT, 'web')} || true`).toString().trim();
     ok('网页代码里没有任何 API key', !leak, leak);
   } finally {
-    try { proc.kill('SIGKILL'); } catch (e) { }
+    const AUD = path.join(ROOT, 'web', 'audio'), AUDBAK = path.join(ROOT, 'web', 'audio.e2e-hidden');
+    if (fs.existsSync(AUDBAK) && !fs.existsSync(AUD)) fs.renameSync(AUDBAK, AUD);
+    try { cdp && cdp.sock.close(); } catch (e) { }
+    try { process.kill(-proc.pid, 'SIGKILL'); } catch (e) { try { proc.kill('SIGKILL'); } catch (e2) { } }
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { }
   }
   const failed = results.filter(r => !r.ok);

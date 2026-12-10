@@ -37,7 +37,7 @@
   function systemPrompt(o) {
     var H = root.KOHangul, L = o.letters, lesson = o.lesson;
     var letterLines = (lesson ? lesson.letters : []).map(function (ch) { var x = L[ch]; return x ? ch + ' ' + (x.rr || '(不发音)') + '：' + x.mouth + ' 日语对照：' + x.ja : ch; }).join('\n');
-    var words = Object.keys(o.words).filter(function (w) { return lesson && o.words[w].L === lesson.no; }).map(function (w) { var x = o.words[w]; return w + ' ' + x.rr + ' ' + x.zh + (x.hanja ? '（' + x.hanja + '，日语音读 ' + x.jaOn + '）' : ''); }).join('；');
+    var words = Object.keys(o.words).filter(function (w) { return lesson && o.words[w].L === lesson.no; }).slice(0, 25).map(function (w) { var x = o.words[w]; return w + ' ' + x.rr + ' ' + x.zh + (x.hanja ? '（' + x.hanja + '，日语音读 ' + x.jaOn + '）' : ''); }).join('；');
     var learned = Object.keys(o.allowed || {}).join(' ');
     return [
       '你是「韩老师」，在网页里一对一教 kk 韩语入门。kk 母语中文，会日语，韩语零基础。',
@@ -46,15 +46,35 @@
       '2. 先给直觉或日语对照（kk 会日语：助词、语序、汉字词音读都可类比；但 ㅓ/ㅗ、ㅡ/ㅜ、平音/送气音/紧音是日语没有的区别），再给具体口型或操作方法。',
       '3. 学生答错时：先指出错在哪个部位（辅音/元音/顺序/音节数），给一个提示，不要直接说出完整答案。',
       '4. 举例只用已学字母：' + (learned || '（本课字母）') + '。需要新内容就说「后面会学」。',
-      '5. 韩语必须准确：罗马音用修订罗马字法（ㅓ=eo，ㅡ=eu，ㅈ=j，ㅊ=ch，紧音双写）。拿不准的内容直接说「这点我不确定」，不要编造。',
+      '5. 韩语必须准确：罗马音用修订罗马字法（ㅓ=eo，ㅡ=eu，ㅈ=j，ㅊ=ch，紧音双写，收音 ㄱㄷㅂㄹ=k t p l），按实际读音转写（한국어=hangugeo）。拿不准的内容直接说「这点我不确定」，不要编造。',
+      '   需要标音时只用两种格式：「韩文（罗马音）」或「韩文 [实际读音的韩文]」，网页会用规则自动核对。',
+      '   举例优先用下面「本课例词 / 规则示例」里现成的词，不要临时编新例子；说某个字的收音、某个音变「ㄱ+ㄴ」时，先逐字拆开核对再说。',
+      '   不要编造日语对照：只用课件里给出的对照（如 ん 的三种读法、っ、は≈은/는、です≈입니다）。',
       '6. 学生问与韩语学习无关的问题，礼貌地拉回本课。',
       '',
       '当前课：第 ' + (lesson ? lesson.no : '-') + ' 课《' + (lesson ? lesson.title : '复习') + '》',
       '本课目标：' + (lesson ? lesson.goals.join('；') : ''),
-      '本课字母：\n' + letterLines,
+      '本课字母：\n' + (letterLines || '（本课没有新字母）'),
+      lesson && lesson.stages && lesson.stages.wrapup ? '本课要点：' + [].concat.apply([], lesson.stages.wrapup.filter(function (s) { return s.summary; }).map(function (s) { return s.summary; })).join('；') : '',
       '本课例词：' + words,
+      ruleLines(o, lesson),
       o.unitDesc ? '当前环节：' + o.unitDesc : ''
     ].join('\n');
+  }
+
+  /* 本课涉及的收音/音变：直接把「写法 → 读音、哪个收音碰到哪个辅音」算好给模型，减少它自己拆错 */
+  function ruleLines(o, lesson) {
+    var H = root.KOHangul; if (!lesson || !H) return '';
+    var ws = Object.keys(o.words).filter(function (w) { return o.words[w].L === lesson.no && /[가-힣]/.test(w); }).slice(0, 12);
+    Object.keys(lesson.stages || {}).forEach(function (st) { lesson.stages[st].forEach(function (s) { // 课里出现的整句（감사합니다 等）也算进来
+      [s.play, s.chunk].concat(s.words || []).forEach(function (x) { if (x && /^[가-힣]+$/.test(x) && ws.indexOf(x) < 0 && ws.length < 16) ws.push(x); }); }); });
+    var withJong = ws.filter(function (w) { return H.syllables(w).some(function (s) { return H.decompose(s).jong; }); });
+    if (!withJong.length) return '';
+    return '规则示例（由程序按标准发音规则算出，可直接引用）：' + withJong.map(function (w) {
+      var sy = H.syllables(w).map(H.decompose), said = H.pronounce(w).map(function (d) { return H.compose(d.cho, d.jung, d.jong); }).join('');
+      var parts = sy.map(function (d, i) { return d.jong ? H.syllables(w)[i] + ' 的收音 ' + d.jong + (sy[i + 1] ? '，后接初声 ' + sy[i + 1].cho : '') : null; }).filter(Boolean).join('；');
+      return w + ' → 读作 [' + said + ']（' + H.romanize(w) + '；' + parts + '）';
+    }).join('；');
   }
 
   root.KOCloud = { ENDPOINT: ENDPOINT, MODELS: MODELS, chat: chat, clean: clean, systemPrompt: systemPrompt };

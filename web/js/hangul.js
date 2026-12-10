@@ -40,9 +40,12 @@
     return String.fromCharCode(BASE + (a * 21 + b) * 28 + d);
   }
   function syllables(word) { return Array.from(word == null ? '' : String(word)).filter(isSyllable); }
-  function jamoSet(word) { // 一个词用到的全部字母（初声 ㅇ 也算，因为要先学会它不发音）
+  /* 一个词用到的全部「知识点」：字母（初声 ㅇ 也算，因为要先学会它不发音）+ 有收音时加一个「받침」标记。
+   * 收音在第 8 课才学：哪怕 ㄴ 在第 2 课就学过，난 也要等第 8 课才能出现在练习里。 */
+  var JONG_TOKEN = '받침';
+  function jamoSet(word) {
     var s = {};
-    syllables(word).forEach(function (sy) { var d = decompose(sy); s[d.cho] = 1; s[d.jung] = 1; if (d.jong) s[d.jong] = 1; });
+    syllables(word).forEach(function (sy) { var d = decompose(sy); s[d.cho] = 1; s[d.jung] = 1; if (d.jong) { s[d.jong] = 1; s[JONG_TOKEN] = 1; } });
     return Object.keys(s);
   }
 
@@ -69,6 +72,8 @@
       var c2 = arr[j], n2 = arr[j + 1];
       c2.jong = REP[c2.jong] !== undefined ? REP[c2.jong] : c2.jong;
       if (!n2) continue;
+      // ㄹ 跟在 ㄱㄷㅂㅁㅇ 收音后读 [ㄴ]（독립 [동닙]、왕십리 [왕심니]），再参与下面的鼻音化
+      if (n2.cho === 'ㄹ' && /[ㄱㄷㅂ]/.test(c2.jong)) n2.cho = 'ㄴ';
       if (c2.jong === 'ㄱ' && (n2.cho === 'ㄴ' || n2.cho === 'ㅁ')) c2.jong = 'ㅇ';
       else if (c2.jong === 'ㄷ' && (n2.cho === 'ㄴ' || n2.cho === 'ㅁ')) c2.jong = 'ㄴ';
       else if (c2.jong === 'ㅂ' && (n2.cho === 'ㄴ' || n2.cho === 'ㅁ')) c2.jong = 'ㅁ';
@@ -108,7 +113,7 @@
     return null;
   }
 
-  var api = { CHO: CHO, JUNG: JUNG, JONG: JONG, RR_CHO: RR_CHO, RR_JUNG: RR_JUNG, PHONATION: PHONATION, SERIES: SERIES,
+  var api = { JONG_TOKEN: JONG_TOKEN, CHO: CHO, JUNG: JUNG, JONG: JONG, RR_CHO: RR_CHO, RR_JUNG: RR_JUNG, PHONATION: PHONATION, SERIES: SERIES,
     isSyllable: isSyllable, decompose: decompose, compose: compose, syllables: syllables, jamoSet: jamoSet,
     pronounce: pronounce, romanize: romanize, diff: diff };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

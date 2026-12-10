@@ -106,3 +106,19 @@ tools/e2e.js 无头浏览器走完全部课
 - 现状：浏览器 `speechSynthesis`，`lang = ko-KR`，优先 Google / Microsoft / 本地韩语声音，常速 0.85、慢速 0.55。
 - 没有韩语声音时：顶部横幅说明如何安装；听音题改为「看罗马音 + 口型说明选字」；听写题只给口型、隐藏罗马音（否则等于给答案）；纠错重播时不显示罗马音（避免泄露答案）。
 - 局限：不同系统的韩语声音质量差异大，单音节（어/오）有的引擎读得含糊——这恰恰是本课最关键的听辨材料。**建议下一轮**像 korean-starter 一样用 edge-tts 预生成 mp3（女声/男声各一套），`speechSynthesis` 只作后备。
+
+## 第 2 轮新增课件
+
+| 课件 | 数据 | 生成 | 校验 |
+|---|---|---|---|
+| 字母卡 L6/L7（ㅑㅕㅛㅠㅐㅔㅒㅖ、ㅘㅝㅙㅞㅚㅟㅢ） | `letters.js` `KO_LETTERS` | 人工 | 自动：rr、示范音节 |
+| 收音卡（7 个代表音） | `letters.js` `KO_JONG` | 人工 | 自动：示范音节的收音、members 归属代表音、rr |
+| 音变卡（连音、鼻音化） | `letters.js` `KO_RULES` | 人工写例子，读音由规则复核 | 自动：`said` = `hangul.pronounce()` |
+| 对比卡 ㅕ/ㅛ、ㅘ/ㅝ、收音 ㄴㅁㅇ / ㄱㄷㅂ、ㅐ/ㅔ（`same: true`） | `KO_CONTRASTS` | 人工 | 自动：最小对立；`same` 的对立不能进听音题 |
+| 例词 +91（L6～L11，汉字词附日语音读） | `words.js` | 人工 | 自动：rr、超纲（收音从 L8 起才允许）、汉字数 |
+| 整句 +20（问候、自我介绍） | `KO_CHUNKS` | 人工 | 自动：rr |
+| 开场动机 / 真实世界解锁 | 每课 `hook` / `unlock` | 人工 | 自动：每课都有；解锁词只用已学字母 |
+| 预生成音频 1,362 条（≈16 MB） | `web/audio/*.mp3` + `data/audio-manifest.js` | `tools/audio-list.js` 列清单 → `tools/gen-audio.py`（edge-tts ko-KR-SunHiNeural，-10% 语速） | 播放层：mp3 → speechSynthesis → 文字说明；e2e 删掉音频目录验证降级 |
+| 复习卡（Leitner 5 盒） | 运行时 `store.srs` | 学完一课 / 跳课 / 第一次答错时生成 | 只用已学字母出题；e2e 检查到期时间更新 |
+
+validate 第 2 轮：0 警告（第 1 轮 12 条警告已逐条处理：预告文本加 `preview: true`、出题意图加 `why`，都会被计入「已说明的例外」），`--selftest` 注入 13 类错误全部抓到。
