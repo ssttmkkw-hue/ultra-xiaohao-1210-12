@@ -12,6 +12,9 @@
  *   音变卡   said（读音）= 规则推出的读音
  *   第 2 轮新增：choice 题（答案恰好一个、选项不重复）、听音题选项不能同音（罗马音相同 / ㅐㅔ 合并）、
  *            「真实世界解锁」只用已学字母、对话行可转写、收音在第 8 课之前不能出现在练习里。
+ *   第 3 轮新增：每课核心卡 3～5 个（存在、字母已学、能出复习题），全课程复习卡总量 ≤ 70；
+ *            入学小测（AX / ABX 听辨题答案和音一致、认读题答案 = 规则转写）；结业测验（音节池能出 4 选项、三元组是最小对立、
+ *            读音题答案 = 规则推出的读音、自我介绍题标准答案能通过判分）；自由书写判分、提问 → 规则卡匹配、复习积压保护的固定用例。
  * 白名单（显式说明，不算警告）：
  *   say/hook 步骤带 preview: true —— 预告下节课内容，允许出现未学字母（只校验罗马音标注）
  *   题目带 why: '…' —— 干扰项不针对已知易混点，但出题意图已写明（例如第一题建立信心、考字形）
@@ -21,9 +24,10 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const W = {}; W.window = W; vm.createContext(W);
-for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/persona.js', 'js/hangul.js', 'js/core.js'])
+for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/persona.js', 'data/tests.js', 'js/hangul.js', 'js/core.js'])
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'web', f), 'utf8'), W, { filename: f });
 const H = W.KOHangul, C = W.KOCore, LET = W.KO_LETTERS, WORDS = W.KO_WORDS, LESSONS = W.KO_LESSONS, CON = W.KO_CONTRASTS, CH = W.KO_CHUNKS, P = W.KO_PERSONA, JONG = W.KO_JONG, RULES = W.KO_RULES;
+const PLACE = W.KO_PLACEMENT, EXIT = W.KO_EXIT;
 
 const errors = [], warns = []; let checks = 0;
 // --selftest：故意注入几类典型错误，确认校验器真能抓到
@@ -44,6 +48,9 @@ if (SELFTEST) {
   inj('音变卡读音错', () => { RULES.nasal.ex[0].said = '입니다'; });
   inj('收音提前出现', () => { LESSONS[6].stages.quiz[1].set[0] = { t: 'listen', ko: '반', opts: ['반', '바'] }; });
   inj('choice 答案不在选项里', () => { LESSONS[9].stages.quiz[1].set[0].ans = '안녕'; });
+  inj('核心卡太多', () => { LESSONS[1].core = ['어머니', '너무', '나라', '나무', '머리', '우리']; });
+  inj('入学小测 AX 答案错', () => { PLACE.listen[2].ans = '不一样'; });
+  inj('结业读音题答案错', () => { EXIT.said[2].ans = '[입니다]'; EXIT.said[2].opts[1] = '[입니다]'; });
 }
 const err = (where, msg) => errors.push(`✗ [${where}] ${msg}`);
 const warn = (where, msg) => warns.push(`! [${where}] ${msg}`);
@@ -232,13 +239,98 @@ function checkItem(it, w, allowed, stage) {
   }
 }
 
+// ── 第 3 轮：核心复习卡 ──
+let coreTotal = 0;
+for (const L of LESSONS) {
+  const w = L.id + '.core', core = L.core || [];
+  check(core.length >= 3 && core.length <= 5, w, `核心词/整句应为 3～5 个，现在 ${core.length} 个`);
+  core.forEach(k => { check(!!known(k), w, '核心卡在例词库 / 今日一句里都没有：' + k); if (WORDS[k]) { const ov = overOf(k, allowedAt(L.no)); check(!ov.length, w, `核心词 ${k} 用到未学 ${ov.join(' ')}`); } });
+  const cards = C.lessonCoreCards(L, CON, WORDS, CH); coreTotal += cards.length;
+  const ctx = { letters: LET, jong: JONG, words: WORDS, chunks: CH, contrasts: CON, allowed: allowedAt(L.no), rng: C.rngFrom(3) };
+  cards.forEach(c => { const id = C.srsId(c.kind, c.key); check(!!C.srsItem(id, { kind: c.kind, key: c.key, box: 1, due: 0, reps: 0, lapses: 0 }, ctx), w, `核心卡 ${id} 学完本课后出不了复习题`); });
+}
+check(coreTotal <= 70, 'core', `全课程核心复习卡 ${coreTotal} 张，超过 70（第 2 轮约 125 张，目标是显著减少）`);
+// 积压保护：50 张到期 → 今天只做 SRS_DAILY 张（最易错的在前），其余顺延且每天不超过上限
+(() => {
+  const srs = {}, now = 1e12; for (let i = 0; i < 50; i++) srs['W:' + i] = { kind: 'word', key: String(i), box: 1 + (i % 5), due: now - 1000 * i, reps: 1, lapses: i === 49 ? 5 : 0 };
+  const plan = C.srsPlan(srs, now); check(plan.today.length === C.SRS_DAILY && plan.deferred.length === 50 - C.SRS_DAILY, 'srsPlan', `积压 50 张应拆成 ${C.SRS_DAILY} + ${50 - C.SRS_DAILY}，实际 ${plan.today.length} + ${plan.deferred.length}`);
+  check(plan.today[0] === 'W:49', 'srsPlan', '答错次数最多的卡应排在今天第一张，实际 ' + plan.today[0]);
+  C.srsDefer(srs, plan.deferred, now); const days = {}; plan.deferred.forEach(id => { const d = Math.round((srs[id].due - now) / C.DAY); days[d] = (days[d] || 0) + 1; });
+  check(Object.values(days).every(n => n <= C.SRS_DAILY) && !C.srsDue(srs, now).some(id => plan.deferred.includes(id)), 'srsDefer', '顺延后每天应不超过上限、今天不再到期：' + JSON.stringify(days));
+})();
+
+// ── 第 3 轮：入学小测 ──
+PLACE.listen.concat(PLACE.read).forEach(it => {
+  const w = 'placement.' + it.id;
+  check(it.opts.filter(o => o === it.ans).length === 1, w, `答案「${it.ans}」在选项里出现 ${it.opts.filter(o => o === it.ans).length} 次`);
+  check(new Set(it.opts).size === it.opts.length, w, '选项重复');
+  if (it.sec === 'listen') {
+    check(!!C.TAG_ZH[it.tag] && !!CON[it.tag], w, '听辨题要标易混点 tag（且有对比卡）：' + it.tag);
+    if (it.pair) { const same = it.pair[0] === it.pair[1]; check(it.ans === (same ? '一样' : '不一样'), w, `${it.pair.join('/')} 应为「${same ? '一样' : '不一样'}」`);
+      if (!same) { const d = H.diff(it.pair[0], it.pair[1]); check(d && !d.lengthMismatch && [d.cho, d.jung, d.jong].filter(Boolean).length === 1 && !C.sameSound(it.pair[0], it.pair[1]), w, `${it.pair.join('/')} 不是读音不同的最小对立`); } }
+    if (it.seq) { const i = it.seq.indexOf(it.play); check(i >= 0 && it.ans === '第 ' + (i + 1) + ' 个', w, `ABX：${it.play} 在 ${it.seq.join('')} 里是第 ${i + 1} 个，答案写成 ${it.ans}`);
+      check(new Set(it.seq.map(H.romanize)).size === it.seq.length, w, 'ABX 三个音罗马音撞车'); }
+  } else {
+    check(it.ans === H.romanize(it.ko), w, `${it.ko} 的罗马音是 ${H.romanize(it.ko)}，答案写成 ${it.ans}`);
+    check(!!LESSONS.find(l => l.id === it.lesson), w, '认读题要指明对应哪一课');
+    check(it.opts.includes('不认识'), w, '认读题要有「不认识」选项');
+  }
+});
+// 打分：全错的「听辨」+ 认读全对 → 建议跳过 L1；全对听辨 + 不认识 → L2 快速版
+(() => {
+  const all = PLACE.listen.concat(PLACE.read);
+  const rec = (fn) => all.map(it => ({ id: it.id, ok: fn(it), pick: fn(it) ? it.ans : it.opts.find(o => o !== it.ans) }));
+  const r1 = C.scorePlacement(rec(it => it.sec === 'listen'), all, true);
+  check(r1.plan.L2 === 'compress' && r1.plan.L1 === 'normal' && !Object.keys(r1.tags).length, 'scorePlacement', '听辨全对、不认识韩文 → L1 完整、L2 快速版：' + JSON.stringify(r1.plan));
+  const r2 = C.scorePlacement(rec(it => it.tag !== 'eo-o'), all, true);
+  check(r2.tags['eo-o'] === 2 && r2.plan.L1 === 'normal' && r2.focus.includes('L1') && r2.wrongs.some(x => x.ko === '어'), 'scorePlacement', 'ㅓ/ㅗ 错 → L1 重点、预置「어」：' + JSON.stringify(r2));
+  const r3 = C.scorePlacement(rec(() => true), all, true);
+  check(r3.plan.L1 === 'skip' && r3.plan.L2 === 'skip' && r3.plan.L9 === 'skip', 'scorePlacement', '全对 → 建议跳过 L1/L2/L9：' + JSON.stringify(r3.plan));
+})();
+
+// ── 第 3 轮：结业测验 ──
+EXIT.sylPool.forEach(ko => { const w = 'exit.sylPool.' + ko;
+  check(H.isSyllable(ko), w, '不是音节');
+  const rrs = new Set(C.confusables(ko, null).map(H.romanize)); rrs.delete(H.romanize(ko));
+  check(rrs.size >= 2, w, `${ko} 只能生成 ${rrs.size} 个罗马音不同的干扰项`); });
+check(new Set(EXIT.sylPool).size === EXIT.sylPool.length && EXIT.sylPool.length >= EXIT.readN, 'exit.sylPool', '音节池重复或不够 ' + EXIT.readN + ' 个');
+const jongN = EXIT.sylPool.filter(k => H.decompose(k).jong).length, tenseN = EXIT.sylPool.filter(k => /[ㄲㄸㅃㅆㅉ]/.test(H.decompose(k).cho)).length, cpdN = EXIT.sylPool.filter(k => /[ㅘㅝㅙㅞㅚㅟㅢ]/.test(H.decompose(k).jung)).length;
+check(jongN >= 10 && tenseN >= 4 && cpdN >= 4, 'exit.sylPool', `音节池要含收音 / 紧音 / 复合元音（现在 ${jongN} / ${tenseN} / ${cpdN}）`);
+EXIT.listen.forEach(tr => { const w = 'exit.listen.' + tr.join('');
+  for (let i = 0; i < tr.length; i++) for (let j = i + 1; j < tr.length; j++) { const d = H.diff(tr[i], tr[j]);
+    check(d && !d.lengthMismatch && [d.cho, d.jung, d.jong].filter(Boolean).length === 1, w, `${tr[i]}/${tr[j]} 不是最小对立`);
+    check(H.romanize(tr[i]) !== H.romanize(tr[j]) && !C.sameSound(tr[i], tr[j]), w, `${tr[i]}/${tr[j]} 读音相同`); }
+  const it = { t: 'listen', ko: tr[0], opts: tr }; check(C.itemTags(it).length > 0, w, '三元组不针对任何易混点'); });
+EXIT.said.forEach(x => { const w = 'exit.said.' + x.ko, said = '[' + H.pronounce(x.ko).map(d => H.compose(d.cho, d.jung, d.jong)).join('') + ']';
+  check(x.ans === said, w, `规则推出的读音是 ${said}，答案写成 ${x.ans}`);
+  check(x.opts.filter(o => o === x.ans).length === 1 && new Set(x.opts).size === x.opts.length, w, '答案不唯一或选项重复');
+  check(x.opts.includes('[' + x.ko + ']'), w, '干扰项里要有「照字面读」的选项'); });
+(() => { const it = EXIT.intro, w = 'exit.intro';
+  check(C.checkFree(it, it.ko).ok, w, '标准答案判成错：' + JSON.stringify(C.checkFree(it, it.ko)));
+  check(C.checkFree(it, H.romanize(it.ko.replace(/[.]/g, ''))).ok, w, '标准答案的罗马音写法判成错');
+  check(C.checkFree(it, 'annyeonghaseyo. jeoneun kk imnida. bangapseumnida').ok, w, '罗马音写法判成错');
+  check(!C.checkFree(it, '안녕하세요. 반갑습니다.').ok, w, '缺「저는 ___입니다」却判对');
+  check(C.checkFree(it, '안녕하세요').missing.length === 2, w, '只写问候时应缺 2 句');
+  for (let seed = 1; seed <= 30; seed++) { const items = C.buildExit(EXIT, C.rngFrom(seed));
+    const A = items.filter(x => x.sec === 'A'), B = items.filter(x => x.sec === 'B');
+    check(A.length === EXIT.readN && B.length === EXIT.listenN && items.some(x => x.sec === 'D'), 'buildExit', `种子 ${seed} 题数不对`);
+    A.forEach(x => { check(x.opts.length >= 3 && x.opts.filter(o => o === x.ko).length === 1, 'buildExit', `${x.ko} 选项不够或答案不唯一`); check(new Set(x.opts.map(H.romanize)).size === x.opts.length, 'buildExit', `${x.ko} 选项罗马音撞车`); }); }
+})();
+
+(() => { const r = C.scoreExit([{ sec: 'A', ok: false, tag: 'eo-o', tags: ['eo-o', 'lax-asp'] }, { sec: 'A', ok: false, tag: 'other' }, { sec: 'B', ok: true }, { sec: 'C', ok: true }, { sec: 'D', ok: true }], EXIT);
+  check(JSON.stringify(r.tags) === '{"eo-o":1}' && !r.sections.A.pass && r.sections.B.pass && !r.pass, 'scoreExit', '弱项只按实际错项的易混点计（不算其他干扰项、不算「其他」）：' + JSON.stringify(r.tags)); })();
+
+// ── 第 3 轮：提问命中收音 / 音变 → 附规则卡 ──
+[['한국어 为什么读 한구거？', 'rule:liaison'], ['감사합니다 的 합 怎么读', 'rule:nasal'], ['学校 학교 的收音是什么', 'jong:ㄱ'], ['什么是连音', 'rule:liaison'], ['ㅓ 和 ㅗ 怎么分', '']]
+  .forEach(([q, want]) => { const got = C.ruleCardsFor(q, { jong: JONG }).map(x => x.kind + ':' + x.id); check(want ? got.includes(want) : !got.length, 'ruleCardsFor', `「${q}」应匹配 ${want || '（无）'}，实际 ${got.join(',') || '（无）'}`); });
+
 // ── 云端回复校验器（core.checkReply）的固定用例 ──
 [['한국어(hangugeo)는 [한구거]로 읽어요', 0], ['입니다 (ipnida)', 1], ['음악 读作 [음악]', 1], ['감사합니다 [감사함니다]', 0], ['어(eo)와 오(o)', 0], ['가구（kagu）', 1], ['반갑습니다 [반갑씀니다]', 0],
   ['학생 结尾是ㄴ', 1], ['「학생」结尾是ㄴ', 1], ['학생 结尾是 ㅇ', 0], ['입니다 的 ㄷ 받침 + ㅁ', 1], ['감사합니다 的 ㅂ 받침 + ㄴ', 0], ['감[am]（橘子）', 2], ['산[san] 和 삼[sam]', 0], ['감（柿子）', 0]]
   .forEach(([t, n]) => check(C.checkReply(t, WORDS).length === n, 'checkReply', `「${t}」应找出 ${n} 处可疑，实际 ${JSON.stringify(C.checkReply(t, WORDS))}`));
 
 // ── 输出 ──
-console.log(`课件校验：${LESSONS.length} 课，${Object.keys(LET).length} 张字母卡，${Object.keys(WORDS).length} 个例词，${stats.items} 道题 ${JSON.stringify(stats.byType)}，${checks} 项检查`);
+console.log(`课件校验：${LESSONS.length} 课，${Object.keys(LET).length} 张字母卡，${Object.keys(WORDS).length} 个例词，${stats.items} 道题 ${JSON.stringify(stats.byType)}，核心复习卡 ${coreTotal} 张，入学小测 ${PLACE.listen.length + PLACE.read.length} 题，结业测验音节池 ${EXIT.sylPool.length}，${checks} 项检查`);
 warns.forEach(x => console.log(x));
 errors.forEach(x => console.log(x));
 console.log(`已说明的例外（preview 预告 / why 出题意图）：${explained} 处`);
@@ -246,7 +338,8 @@ console.log(errors.length ? `\n${errors.length} 个错误，${warns.length} 个�
 if (SELFTEST) {
   const expect = { '例词罗马音错': /어머니.*rr=omoni/, '字母卡罗马音错': /letters\.ㅡ.*rr=u/, '例词超纲': /words\.바다.*第 2 课还没学/, '听音题缺正确答案': /正确答案 어 出现 0 次/,
     '组词题缺音节块': /音节块缺 무/, '看字选音罗马音撞车': /罗马音撞车/, '讲解文本罗马音错': /나（nah）/, '汉字字数不符': /家具類/, '对比卡不是最小对立': /어\/우 不是 eo-o/,
-    '听音题选项同音': /게 和答案 개 读音相同/, '音变卡读音错': /입니다 读音写成 \[입니다\]/, '收音提前出现': /L7\.quiz.*반 用到未学字母 .*받침/, 'choice 答案不在选项里': /答案「안녕」在选项里出现 0 次/ };
+    '听音题选项同音': /게 和答案 개 读音相同/, '音变卡读音错': /입니다 读音写成 \[입니다\]/, '收音提前出现': /L7\.quiz.*반 用到未学字母 .*받침/, 'choice 答案不在选项里': /答案「안녕」在选项里出现 0 次/,
+    '核心卡太多': /L2\.core.*3～5 个，现在 6/, '入学小测 AX 答案错': /placement\.P3.*应为「一样」/, '结业读音题答案错': /exit\.said\.입니다.*答案写成 \[입니다\]/ };
   const missed = injected.filter(n => !errors.some(e => expect[n].test(e)));
   console.log(`\n自测：注入 ${injected.length} 类错误，抓到 ${injected.length - missed.length} 类` + (missed.length ? '，漏掉：' + missed.join('、') : ''));
   process.exit(missed.length ? 1 : 0);

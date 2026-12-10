@@ -3,6 +3,7 @@
   'use strict';
   var W = window, H = W.KOHangul, C = W.KOCore, TTS = W.KOTTS, CL = W.KOCloud;
   var LETTERS = W.KO_LETTERS, WORDS = W.KO_WORDS, LESSONS = W.KO_LESSONS, CATALOG = W.KO_CATALOG, P = W.KO_PERSONA, CON = W.KO_CONTRASTS, CHUNKS = W.KO_CHUNKS, JONG = W.KO_JONG, RULES = W.KO_RULES;
+  var PLACE = W.KO_PLACEMENT, EXIT = W.KO_EXIT;
   var params = new URLSearchParams(location.search);
   var FAST = params.has('fast');           // 测试用：去掉打字动画和等待
   var KEY = 'koux12.v1';
@@ -12,7 +13,9 @@
   var view = document.getElementById('view');
 
   // ───────── 存储 ─────────
-  function defaults() { return { done: {}, current: null, wrongBook: [], srs: {}, minutes: 0, settings: { mode: 'script', model: 'qwen-plus' } }; }
+  /* placement：入学小测结果；plan：每课「normal / compress / skip」（学生可改）；weak：易混点累计错误（入学小测 + 各课）；
+   * weakSrc：每个易混点最早在哪里错的；last：上一课的具体错题（下一课热身引用）；exit：结业测验报告 */
+  function defaults() { return { done: {}, current: null, wrongBook: [], srs: {}, minutes: 0, settings: { mode: 'script', model: 'qwen-plus' }, placement: null, plan: {}, weak: {}, weakSrc: {}, last: null, exit: null }; }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || '{}'); var d = defaults(); Object.keys(d).forEach(function (k) { if (s[k] == null) s[k] = d[k]; });
@@ -29,13 +32,15 @@
     srsFromWrong(item.ko, tag);
     save();
   }
-  /* 答错的题马上变成到期复习卡（下一课热身 / 复习页会出） */
+  /* 答错的题马上变成到期复习卡（下一课热身 / 复习页会出）。
+   * 第 3 轮：错因属于某个易混对（ㅓ/ㅗ…）→ 只加/提前那张「易混对」卡（它出的就是这一对的听辨），不再每个错的音节各成一张卡；
+   * 没有易混点的错（顺序、句子、拼写）才按词/整句/音节成卡。题目本身照样留在错题本，热身会抽。 */
   function srsFromWrong(ko, tag) {
     var now = Date.now();
+    if (tag && CON[tag] && !CON[tag].same) { C.srsAdd(store.srs, 'contrast', tag, now, 0); return; }
     if (WORDS[ko]) C.srsAdd(store.srs, 'word', ko, now, 0);
     else if (CHUNKS[ko]) C.srsAdd(store.srs, 'chunk', ko, now, 0);
     else if (H.syllables(ko).length === 1 && /^[가-힣]$/.test(ko)) C.srsAdd(store.srs, 'syl', ko, now, 0);
-    if (tag && CON[tag] && !CON[tag].same) C.srsAdd(store.srs, 'contrast', tag, now, 0);
   }
   function learnedUpTo() { var n = 0; LESSONS.forEach(function (l) { if (store.done[l.id]) n = Math.max(n, l.no); }); return n; }
   function srsCtx(uptoNo, rng) { return { letters: LETTERS, jong: JONG, words: WORDS, chunks: CHUNKS, contrasts: CON, allowed: C.allowedLetters(LESSONS, uptoNo), rng: rng || Math.random }; }
@@ -92,12 +97,32 @@
   }
 
   // ───────── 顶栏：AI 开关 ─────────
+  /* 云端模型：默认 qwen-plus。qwen4-max 默认不显示，切到云端时探测一次（每天最多一次），能用才显示；
+   * 用的时候遇到 403 / 额度用完 → 隐藏选项、切回 qwen-plus 并重答。 */
+  var MAX = 'qwen4-max', MAX_RECHECK = 864e5;
+  function maxOption() { return document.querySelector('#modelSel option[value="' + MAX + '"]'); }
+  function setMaxAvailable(ok) {
+    var o = maxOption(); if (!o) return;
+    o.hidden = !ok; o.disabled = !ok;
+    store.settings.maxState = { ok: ok, at: Date.now() };
+    if (!ok && store.settings.model === MAX) { store.settings.model = 'qwen-plus'; document.getElementById('modelSel').value = 'qwen-plus'; }
+    save();
+  }
+  function checkMax() {
+    var st = store.settings.maxState;
+    if (st && Date.now() - st.at < MAX_RECHECK) { setMaxAvailable(st.ok); return Promise.resolve(st.ok); }
+    return CL.probe(MAX).then(function (r) { if (r !== 'error') setMaxAvailable(r === 'ok'); return r === 'ok'; });
+  }
   function initHeader() {
     var mode = document.getElementById('teacherMode'), model = document.getElementById('modelSel');
+    if (store.settings.model === MAX && !(store.settings.maxState && store.settings.maxState.ok)) store.settings.model = 'qwen-plus';
+    if (store.settings.maxState && store.settings.maxState.ok && Date.now() - store.settings.maxState.at < MAX_RECHECK) setMaxAvailable(true);
     mode.value = store.settings.mode; model.value = store.settings.model;
     model.hidden = store.settings.mode !== 'cloud';
+    if (store.settings.mode === 'cloud' && !params.has('noprobe')) checkMax();
     mode.addEventListener('change', function () {
       store.settings.mode = mode.value; model.hidden = mode.value !== 'cloud'; save();
+      if (mode.value === 'cloud' && !params.has('noprobe')) checkMax();
       if (session) sysNote(mode.value === 'cloud' ? '已切到云端 AI：提问和听写纠错会交给云端老师，失败会自动退回脚本老师。' : '已切到脚本老师：不联网，按规则讲解和纠错。');
     });
     model.addEventListener('change', function () { store.settings.model = model.value; save(); });
@@ -121,42 +146,53 @@
     document.body.classList.toggle('in-lesson', !!m);
     if (m && lessonById(m[1])) return openLesson(lessonById(m[1]));
     if (h === 'review') return renderReview();
+    if (h === 'placement') { document.body.classList.add('in-lesson'); return renderPlacementIntro(); }
+    if (h === 'exit') { document.body.classList.add('in-lesson'); return startExit(); }
     renderCatalog();
   }
 
   // ───────── 目录 ─────────
   function renderCatalog() {
     view.innerHTML = '';
-    var dueN = C.srsDue(store.srs, Date.now()).length;
+    var plan = planToday(), dueN = plan.today.length;
     var doneCount = LESSONS.filter(function (l) { return store.done[l.id]; }).length;
     var next = LESSONS.filter(function (l) { return !store.done[l.id]; })[0] || LESSONS[LESSONS.length - 1];
     var resume = store.current && lessonById(store.current.id) && !store.done[store.current.id] ? lessonById(store.current.id) : next;
+    var fresh = !doneCount && !store.placement && !store.current;
+    var lessonBtn = el('a', { class: 'btn' + (dueN || fresh ? '' : ' primary'), href: '#/lesson/' + resume.id, id: 'lessonLink' }, (dueN ? '② ' : '') + (store.current && store.current.id === resume.id ? '继续上课：' : '开始：') + '第 ' + resume.no + ' 课' + (store.plan[resume.id] === 'compress' ? '（快速版）' : ''));
+    // 默认第一步：有到期复习就先「今日复习」，再上新课；第一次打开先做入学小测
+    var steps = dueN ? [el('button', { class: 'btn primary', type: 'button', id: 'todayReview', onclick: function () { startSrsReview(); } }, '① 今日复习：' + dueN + ' 张 · 约 ' + plan.minutes + ' 分钟'), lessonBtn]
+      : fresh ? [el('a', { class: 'btn primary', href: '#/placement', id: 'placementLink' }, '先做入学小测（3～4 分钟）'), lessonBtn]
+      : [lessonBtn, el('a', { class: 'btn', href: '#/review', id: 'reviewLink' }, '复习')];
+    var backlog = plan.deferred.length ? el('small', { class: 'backlog' }, '积压 ' + plan.due.length + ' 张：今天只练最易错的 ' + dueN + ' 张，其余 ' + plan.deferred.length + ' 张开始复习时顺延到后几天。') : null;
     var hero = el('section', { class: 'hero' },
       el('div', { class: 'hero-teacher', html: AVATAR }),
       el('div', { class: 'hero-text' },
         el('h1', null, '韩语入门 · 和韩老师一节一节学'),
         el('p', null, '给 kk 的课：中文讲解，会日语的地方用日语对照。每课 10～12 分钟，按「热身 → 导入 → 讲解 → 示范 → 引导练习 → 独立练习 → 小测 → 收尾」走。'),
-        el('div', { class: 'hero-actions' },
-          el('a', { class: 'btn primary', href: '#/lesson/' + resume.id }, (store.current && store.current.id === resume.id ? '继续上课：' : '开始：') + '第 ' + resume.no + ' 课'),
-          el('a', { class: 'btn' + (dueN ? ' due' : ''), href: '#/review', id: 'reviewLink' }, '复习' + (dueN ? '（今天到期 ' + dueN + ' 张）' : ''))),
+        el('div', { class: 'hero-actions' }, steps), backlog,
         el('div', { class: 'progress-line' }, el('span', { style: 'width:' + Math.round(doneCount / CATALOG.length * 100) + '%' })),
-        el('small', null, '已完成 ' + doneCount + ' / ' + CATALOG.length + ' 课（第 1～' + LESSONS.length + ' 课可上课，第 12 课为规划）')));
+        el('small', null, '已完成 ' + doneCount + ' / ' + CATALOG.length + ' 课 · ', store.placement ? el('a', { href: '#/placement' }, '入学小测（已做，可重做）') : el('a', { href: '#/placement' }, '入学小测'), ' · ',
+          el('a', { href: '#/exit', id: 'exitLink' }, store.exit ? '结业测验（上次 ' + (store.exit.pass ? '通过' : '未全部通过') + '）' : '结业测验'))));
     // 学习统计
     var quizzes = LESSONS.map(function (l) { return store.done[l.id]; }).filter(function (d) { return d && !d.skipped && d.total; });
     var acc = quizzes.length ? Math.round(quizzes.reduce(function (a, d) { return a + d.score / d.total; }, 0) / quizzes.length * 100) : null;
     var cards = Object.keys(store.srs), mastered = cards.filter(function (id) { return store.srs[id].box >= 4; }).length;
     var stats = el('section', { class: 'stats', id: 'stats' },
-      [['已完成', doneCount + ' 课'], ['累计学习', (store.minutes || 0) + ' 分钟'], ['小测平均', acc == null ? '—' : acc + '%'], ['复习卡', cards.length + ' 张（熟练 ' + mastered + '）'], ['今天到期', dueN + ' 张']]
+      [['已完成', doneCount + ' 课'], ['累计学习', (store.minutes || 0) + ' 分钟'], ['小测平均', acc == null ? '—' : acc + '%'], ['复习卡', cards.length + ' 张（熟练 ' + mastered + '）'], ['今日复习', dueN + ' 张']]
         .map(function (x) { return el('div', { class: 'stat' }, el('b', null, x[1]), el('small', null, x[0])); }));
     var list = el('section', { class: 'catalog' });
     CATALOG.forEach(function (c) {
       var L = c.ready ? lessonById(c.id) : c, d = store.done[c.id], cur = store.current && store.current.id === c.id;
       var status = c.ready ? (d ? (d.skipped ? '已跳过' : '★★★'.slice(0, d.stars) + '☆☆☆'.slice(0, 3 - d.stars) + ' ' + d.score + '/' + d.total) : (cur ? '进行中' : (L.minutes + ' 分钟'))) : '规划中';
+      var pl = store.plan[c.id], why = store.placement && store.placement.why && store.placement.why[c.id];
+      var badge = !d && pl === 'compress' ? el('span', { class: 'tag plan', title: why || '' }, '快速版') : !d && store.placement && (store.placement.focus || []).indexOf(c.id) >= 0 ? el('span', { class: 'tag focus', title: why || '' }, '重点课') : null;
       var actions = c.ready ? el('div', { class: 'lc-actions' },
         el('a', { class: 'btn small primary', href: '#/lesson/' + c.id, 'data-act': 'open' }, d ? '重做本课' : cur ? '继续' : '开始'),
-        !d ? el('button', { class: 'btn small', type: 'button', 'data-act': 'skip', title: '已经会了：标记为跳过，本课字母/词会进复习卡', onclick: function () { skipLesson(L); } }, '我会了，跳过') : null) : null;
+        !d ? el('button', { class: 'btn small', type: 'button', 'data-act': 'skip', title: '已经会了：标记为跳过，本课核心词会进复习卡', onclick: function () { skipLesson(L); } }, '我会了，跳过') : null,
+        !d && L.letters.length ? el('button', { class: 'btn small ghost', type: 'button', 'data-act': 'mode', title: '快速版：讲解压成一屏速览，直接练习', onclick: function () { store.plan[c.id] = pl === 'compress' ? 'normal' : 'compress'; save(); renderCatalog(); } }, pl === 'compress' ? '改回完整版' : '用快速版') : null) : null;
       var card = el('div', { class: 'lesson-card' + (c.ready ? '' : ' planned') + (d ? ' done' : ''), 'data-id': c.id },
-        el('div', { class: 'lc-head' }, el('span', { class: 'lc-no' }, '第 ' + L.no + ' 课'), el('span', { class: 'lc-status' }, status)),
+        el('div', { class: 'lc-head' }, el('span', { class: 'lc-no' }, '第 ' + L.no + ' 课'), badge, el('span', { class: 'lc-status' }, status)),
         c.ready ? el('a', { class: 'lc-title', href: '#/lesson/' + c.id }, el('h3', null, L.title)) : el('h3', null, L.title),
         L.hook ? el('p', { class: 'lc-hook' }, '🎯 ' + L.hook) : null,
         el('ul', null, L.goals.map(function (g) { return el('li', null, g); })), actions);
@@ -165,31 +201,29 @@
     view.appendChild(hero); view.appendChild(stats); view.appendChild(el('h2', { class: 'sec' }, '课程目录')); view.appendChild(list);
   }
   /* 「我会了，跳过」：不打星，但把本课内容放进复习卡，复习时会检验 */
-  function skipLesson(L) {
+  function skipLesson(L, quiet) {
     store.done[L.id] = { stars: 0, score: 0, total: 0, skipped: true, at: Date.now() };
     if (store.current && store.current.id === L.id) store.current = null;
     addLessonCards(L, null, 0);
-    save(); renderCatalog();
+    save(); if (!quiet) renderCatalog();
   }
+  /* 第 3 轮：只把「核心卡」放进复习（每课 3～5 个核心词/整句 + 本课易混对），答错的题另外即时成卡 */
   function addLessonCards(lesson, stats, dueIn) {
     var now = Date.now(), srs = store.srs;
-    lesson.letters.forEach(function (ch) { C.srsAdd(srs, 'letter', ch, now, dueIn); });
-    var seen = {};
-    Object.keys(lesson.stages).forEach(function (st) { lesson.stages[st].forEach(function (s) {
-      if (s.jongCard) C.srsAdd(srs, 'jong', s.jongCard, now, dueIn);
-      if (s.chunk) C.srsAdd(srs, 'chunk', s.chunk, now, dueIn);
-      (s.words || []).forEach(function (w) { if (WORDS[w] && WORDS[w].L === lesson.no) seen[w] = 1; else if (CHUNKS[w]) C.srsAdd(srs, 'chunk', w, now, dueIn); });
-      (s.set || []).forEach(function (it) { if (WORDS[it.ko] && WORDS[it.ko].L === lesson.no) seen[it.ko] = 1; if (CHUNKS[it.ko] && st !== 'warmup') C.srsAdd(srs, 'chunk', it.ko, now, dueIn); });
-    }); });
-    Object.keys(seen).forEach(function (w) { C.srsAdd(srs, 'word', w, now, dueIn); });
+    C.lessonCoreCards(lesson, CON, WORDS, CHUNKS).forEach(function (c) { C.srsAdd(srs, c.kind, c.key, now, dueIn); });
     if (stats) Object.keys(stats.byTag || {}).forEach(function (t) { if (CON[t] && !CON[t].same) C.srsAdd(srs, 'contrast', t, now, dueIn); });
   }
+  /* 今天的复习计划：只算现在能出题的卡（字母都学过）；超过每日上限只取最易错的前 N 张 */
+  function askable(uptoNo) { var ctx = srsCtx(uptoNo, C.rngFrom(7)); return function (id) { return !!C.srsItem(id, store.srs[id], ctx); }; }
+  function planToday() { return C.srsPlan(store.srs, Date.now(), { canAsk: askable(Math.max(learnedUpTo(), 1)) }); }
 
   // ───────── 课堂 ─────────
   function openLesson(lesson, opts) {
     opts = opts || {};
     view.innerHTML = '';
-    var stageBar = el('ol', { class: 'stages' }, C.STAGES.map(function (s) { return el('li', { 'data-stage': s }, C.STAGE_NAMES[s]); }));
+    // 手机上 8 段放不下：窄屏只显示两字短名（CSS 切换），不横向滚动
+    var SHORT = { warmup: '热身', intro: '导入', teach: '讲解', demo: '示范', guided: '引导', independent: '独立', quiz: '小测', wrapup: '收尾' };
+    var stageBar = el('ol', { class: 'stages' }, C.STAGES.map(function (s) { return el('li', { 'data-stage': s, title: C.STAGE_NAMES[s] }, el('span', { class: 'full' }, C.STAGE_NAMES[s]), el('span', { class: 'short' }, SHORT[s])); }));
     var chat = el('div', { class: 'chat', id: 'chat', 'aria-live': 'polite' });
     var dockBtns = el('div', { class: 'dock-btns', id: 'dockBtns' });
     var askInput = el('input', { id: 'askInput', type: 'text', placeholder: '随时问老师，比如：ㅓ 和 ㅗ 到底哪里不一样？', autocomplete: 'off' });
@@ -199,24 +233,27 @@
       el('a', { class: 'back', href: '#/' }, '← 目录'),
       el('div', { class: 'lh-title' }, el('small', null, opts.title ? '' : '第 ' + lesson.no + ' 课'), el('b', null, opts.title || lesson.title)),
       el('span', { class: 'timer', id: 'timer' }, ''));
-    view.appendChild(el('div', { class: 'classroom' }, head, opts.review ? null : stageBar, chat, el('div', { class: 'dock' }, dockBtns, askForm)));
+    view.appendChild(el('div', { class: 'classroom' + (opts.exam ? ' exam' : '') }, head, opts.review || opts.exam ? null : stageBar, chat, el('div', { class: 'dock' }, dockBtns, opts.exam ? null : askForm)));
 
     var rng = C.rngFrom(Date.now() & 0xffff);
     var reviewItems = null;
     if (!opts.review) { // 热身：先抽到期的复习卡，不够再从错题本 / 上一课小测补
       var due = C.srsDue(store.srs, Date.now());
-      reviewItems = srsItems(due, lesson.no - 1, rng, 3);
+      reviewItems = srsItems(C.srsPlan(store.srs, Date.now(), { canAsk: askable(lesson.no - 1) }).today, lesson.no - 1, rng, 3);
       if (reviewItems.length < 3) reviewItems = reviewItems.concat(C.buildReview(store.wrongBook, lesson.no, LESSONS, WORDS, rng, 3).filter(function (x) { return !reviewItems.some(function (y) { return y.ko === x.ko; }); })).slice(0, 3);
     }
+    var prev = !opts.review && store.last && store.last.id !== lesson.id && store.last.no < lesson.no ? store.last : null;
+    var weakSrc = {}; Object.keys(store.weakSrc || {}).forEach(function (t) { weakSrc[t] = store.weakSrc[t] === 'placement' ? '在入学小测里' : '在前几课里'; });
     var ctx = { letters: LETTERS, words: WORDS, chunks: CHUNKS, jong: JONG, contrasts: CON, persona: P, rng: rng, knowsJa: KNOWS_JA,
-      reviewItems: reviewItems, allowedLetters: C.allowedLetters(LESSONS, lesson.no) };
+      reviewItems: reviewItems, allowedLetters: C.allowedLetters(LESSONS, lesson.no), reviewAllowed: C.allowedLetters(LESSONS, lesson.no - 1),
+      prev: prev, weak: opts.review ? {} : store.weak, weakSrc: weakSrc, compress: !opts.review && store.plan[lesson.id] === 'compress' };
     var runner = new C.Runner(lesson, ctx);
-    var s = session = { lesson: lesson, runner: runner, chat: chat, dock: dockBtns, stageBar: stageBar, t0: Date.now(), cloudFails: 0, history: [], unit: null, review: !!opts.review };
+    var s = session = { lesson: lesson, runner: runner, chat: chat, dock: dockBtns, stageBar: stageBar, t0: Date.now(), cloudFails: 0, history: [], unit: null, review: !!opts.review, exam: opts.exam || null, examItems: opts.examItems || null };
     W.__ko = { session: s, runner: runner };
     var tick = setInterval(function () { if (gone(s)) return clearInterval(tick); var m = Math.floor((Date.now() - s.t0) / 60000), sec = Math.floor((Date.now() - s.t0) / 1000) % 60; var t = document.getElementById('timer'); if (t) t.textContent = '⏱ ' + m + ':' + (sec < 10 ? '0' : '') + sec; }, 1000);
 
     var saved = store.current;
-    if (!opts.review && saved && saved.id === lesson.id && saved.stage && C.STAGES.indexOf(saved.stage) > 0 && !store.done[lesson.id]) {
+    if (!opts.review && !opts.exam && saved && saved.id === lesson.id && saved.stage && C.STAGES.indexOf(saved.stage) > 0 && !store.done[lesson.id]) {
       teacher(s, ['上次学到「' + C.STAGE_NAMES[saved.stage] + '」。从哪里开始？']).then(function () {
         choice(s, [['从「' + C.STAGE_NAMES[saved.stage] + '」继续', function () { runner.seekStage(saved.stage); loop(s); }], ['从头开始', function () { loop(s); }]]);
       });
@@ -224,7 +261,7 @@
   }
 
   function setStage(s, stage) {
-    if (s.review) return;
+    if (s.review || s.exam) return;
     var idx = C.STAGES.indexOf(stage);
     [].forEach.call(s.stageBar.children, function (li, i) { li.className = i < idx ? 'past' : i === idx ? 'now' : ''; });
     if (!s.review && (!store.current || store.current.id !== s.lesson.id || store.current.stage !== stage)) { store.current = { id: s.lesson.id, stage: stage }; save(); }
@@ -351,8 +388,15 @@
         widget(s, composeCard(u.pairs));
         await waitContinue(s);
         return;
+      case 'overview':
+        if (lines.length) await teacher(s, lines, { cls: 'branch-compress' });
+        widget(s, overviewCard(u.letters, u.contrasts));
+        await playSeq(u.letters.map(function (ch) { return LETTERS[ch].sample; }));
+        await waitContinue(s, '看完了，去练习 ▶');
+        return;
       case 'contrast': {
         var c = CON[u.id];
+        if (lines.length) await teacher(s, lines, { cls: 'weak-note' });
         await teacher(s, u.alt && c.alt ? [c.alt] : [c.title + '。'].concat(c.lines), { cls: u.alt ? 'branch-focus' : '' });
         widget(s, contrastCard(c));
         if (KNOWS_JA && c.ja && !u.alt) await teacher(s, [c.ja], { ja: true });
@@ -411,6 +455,14 @@
       trap ? el('div', { class: 'lc-trap' }, '⚠ ' + trap) : null,
       el('details', { class: 'more' }, el('summary', null, '展开详情：口型 / 中文 / 日语 / 易错 / 字形'),
         el('dl', null, rows.map(function (r) { return [el('dt', null, r[0]), el('dd', null, r[1])]; }))));
+  }
+  /* 快速版：本课字母一屏速览（字形 + 罗马音 + 一句要点 + 日语对照第一句）+ 本课对比卡 */
+  function overviewCard(letters, cons) {
+    return el('div', { class: 'card overview' }, el('div', { class: 'ct-title' }, '⚡ 一屏速览'),
+      el('div', { class: 'ov-grid' }, letters.map(function (ch) { var L = LETTERS[ch];
+        return el('div', { class: 'ov-item' }, el('div', { class: 'glyph' }, ch), el('div', null, el('b', { class: 'rr' }, L.rr || '（不发音）'), ' ', playBtn(L.sample, '🔊 ' + L.sample)),
+          el('small', null, L.cue), KNOWS_JA && L.ja ? el('small', { class: 'ja' }, L.ja.split('。')[0] + '。') : null); })),
+      (cons || []).map(function (id) { return contrastCard(CON[id]); }));
   }
   function jongCard(J) {
     var rows = [['口型', J.mouth], ['中文近似', J.zh]];
@@ -496,13 +548,14 @@
 
   // ───────── 练习题 ─────────
   var MODE_LABEL = { review: '热身复习', check: '小检查', guided: '引导练习', independent: '独立练习', quiz: '小测' };
-  var T_LABEL = { listen: '听音选字', read: '看字选罗马音', build: '拼读组合', word: '组词', match: '配对', shadow: '跟读自评', type: '听写', poll: '想一想', choice: '选一选' };
+  var T_LABEL = { listen: '听音选字', read: '看字选罗马音', build: '拼读组合', word: '组词', match: '配对', shadow: '跟读自评', type: '听写', poll: '想一想', choice: '选一选', free: '自己写' };
+  var MODE_EXAM = { placement: '入学小测', exit: '结业测验' };
 
   function exercise(s, u) {
     return new Promise(function (resolve) {
       var item = u.item, t0 = Date.now(), finished = false;
       var hasVoice = TTS.hasVoice();
-      var head = el('div', { class: 'ex-head' }, el('span', { class: 'tag' }, MODE_LABEL[u.mode] || ''), ' ', T_LABEL[item.t], item.easy ? el('span', { class: 'tag easy' }, '已简化') : null, item.challenge ? el('span', { class: 'tag hard' }, '挑战') : null,
+      var head = el('div', { class: 'ex-head' }, el('span', { class: 'tag' }, s.exam ? MODE_EXAM[s.exam] : MODE_LABEL[u.mode] || ''), ' ', T_LABEL[item.t], item.easy ? el('span', { class: 'tag easy' }, '已简化') : null, item.challenge ? el('span', { class: 'tag hard' }, '挑战') : null,
         u.total ? el('span', { class: 'ex-n' }, u.n + ' / ' + u.total) : null);
       var body = el('div', { class: 'ex-body' });
       var card = el('div', { class: 'card ex ex-' + item.t, 'data-t': item.t }, head, body);
@@ -516,7 +569,7 @@
         var res = s.runner.answer(value, { ms: ms });
         if (!res) return;
         card.classList.add('busy');
-        if (!res.correct && item.t !== 'poll' && item.t !== 'shadow') {
+        if (!res.correct && item.t !== 'poll' && item.t !== 'shadow' && !s.exam) {
           var attempts = s.runner.cur ? s.runner.cur.attempts : 1;
           if (!s.review && attempts === 1) addWrong(item, s.lesson.id, res.diag && res.diag.tag); // 只记第一次答错
           if (s.review && res.done) addWrong(item, s.lesson.id, null);                          // 复习时又错：次数 +1
@@ -545,7 +598,12 @@
 
       if (item.t === 'choice') {
         prompt.appendChild(el('div', { class: 'q' }, item.q));
-        if (item.play) {
+        if (item.pair || item.seq) { // 入学小测：两个音一样吗（AX）/ 1-2-3 后再听一个是第几个（ABX）——不需要认识韩文
+          var seqPlay = function () { return playSeq(item.pair || item.seq).then(function () { if (item.seq) return sleep(500).then(function () { return play(item.play, { note: false }); }); }); };
+          prompt.appendChild(el('button', { class: 'play', type: 'button', onclick: function (ev) { ev.stopPropagation(); seqPlay(); } }, '🔊 再听一次'));
+          if (!hasVoice) prompt.appendChild(el('div', { class: 'novoice inline' }, '（无声音时这题没法做，直接选「' + item.opts[0] + '」跳过即可）'));
+          seqPlay();
+        } else if (item.play) {
           prompt.appendChild(playBtn(item.play, '🔊 再听一次', { note: false })); prompt.appendChild(playBtn(item.play, '🐢', { slow: true, note: false }));
           if (!hasVoice) prompt.appendChild(el('div', { class: 'novoice inline' }, '（无声音）原文：' + item.play + '　' + rr(item.play)));
           play(item.play, { note: false });
@@ -556,6 +614,12 @@
           } }, o);
           return b;
         })));
+        return;
+      }
+      if (item.t === 'free') {
+        prompt.appendChild(el('div', { class: 'q' }, item.q));
+        var ta = el('textarea', { class: 'free-in', rows: 3, placeholder: '例如：안녕하세요. 저는 ___입니다. 반갑습니다.（罗马音也行）', autocapitalize: 'off', spellcheck: 'false' });
+        body.appendChild(el('form', { class: 'type-form free-form', onsubmit: function (ev) { ev.preventDefault(); var v = ta.value.trim(); if (!v) return; submit(v, v); } }, ta, el('button', { class: 'btn primary', type: 'submit' }, '提交')));
         return;
       }
       if (item.t === 'poll') {
@@ -728,11 +792,18 @@
       try {
         var sys = CL.systemPrompt({ lesson: s.lesson, letters: LETTERS, words: WORDS, allowed: C.allowedLetters(LESSONS, s.lesson.no || Math.max(learnedUpTo(), 1)), unitDesc: unitDesc(s) });
         var msgs = [{ role: 'system', content: sys }].concat(s.history.slice(-4), [{ role: 'user', content: q }]);
-        var reply = await CL.chat({ model: store.settings.model, messages: msgs, temperature: 0.4, max_tokens: 300 });
+        var reply;
+        try { reply = await CL.chat({ model: store.settings.model, messages: msgs, temperature: 0.4, max_tokens: 300 }); }
+        catch (e1) {
+          if (!(e1 && e1.quota && store.settings.model === MAX)) throw e1;
+          setMaxAvailable(false); sysNote('☁️ ' + MAX + ' 的免费额度已用完：已从模型列表里隐藏，这次改用 qwen-plus 回答。');
+          reply = await CL.chat({ model: 'qwen-plus', messages: msgs, temperature: 0.4, max_tokens: 300 });
+        }
         think.remove(); if (gone(s)) return;
         s.cloudFails = 0; s.history.push({ role: 'user', content: q }, { role: 'assistant', content: reply });
         await teacher(s, [reply], { tag: '云端 AI', tagCls: 'cloud' });
         verifyCloud(s, reply);
+        attachRuleCards(s, q);
         return;
       } catch (e) {
         think.remove(); if (gone(s)) return;
@@ -742,8 +813,21 @@
     var a = C.scriptedAnswer(q, P);
     await teacher(s, [a.text], { tag: '脚本老师', tagCls: 'script' });
     if (a.contrast && CON[a.contrast]) widget(s, contrastCard(CON[a.contrast]));
+    attachRuleCards(s, q);
+  }
+  /* 提问涉及收音 / 音变：不管谁回答、答得对不对，都直接附上课件里的规则卡（规则兜底） */
+  function attachRuleCards(s, q) {
+    var hits = C.ruleCardsFor(q, { jong: JONG });
+    hits.forEach(function (h) {
+      var note = h.word && h.said && h.said !== h.word ? '按规则：' + h.word + ' 读 [' + h.said + ']（' + rr(h.word) + '）' : null;
+      var card = h.kind === 'rule' && RULES[h.id] ? ruleCard(RULES[h.id]) : h.kind === 'jong' && JONG[h.id] ? jongCard(JONG[h.id]) : null;
+      if (!card) return;
+      widget(s, el('div', { class: 'rule-attach', 'data-rule': h.kind + ':' + h.id }, el('div', { class: 'ra-head' }, '📎 课件规则卡' + (note ? '　' + note : '')), card));
+    });
+    (W.__ko.ruleCards = W.__ko.ruleCards || []).push(hits);
   }
   function cloudFailed(s, e) {
+    if (e && e.quota && store.settings.model === MAX) setMaxAvailable(false);
     s.cloudFails++;
     sysNote('☁️ 云端 AI 没连上（' + (e && e.message || '未知错误') + '），这次由脚本老师回答。');
     if (s.cloudFails >= 2) { setMode('script'); sysNote('云端连续失败 2 次，已自动切回脚本老师。网络恢复后可以在右上角再切回去。'); }
@@ -779,11 +863,17 @@
   // ───────── 下课 ─────────
   async function finish(s, stats) {
     var min = Math.max(1, Math.round((Date.now() - s.t0) / 60000));
+    if (s.exam === 'placement') return finishPlacement(s, stats);
+    if (s.exam === 'exit') return finishExit(s, stats);
     if (s.review) {
-      var leftDue = C.srsDue(store.srs, Date.now()).length;
-      await teacher(s, ['复习完成。' + (leftDue ? '还有 ' + leftDue + ' 张到期（刚才答错的 10 分钟后会再到期）。' : '今天到期的卡都复习完了。') + '错题本还剩 ' + store.wrongBook.length + ' 题。']);
+      var leftDue = planToday().today.length;
+      store.minutes = (store.minutes || 0) + min; save();
+      await teacher(s, ['复习完成。' + (leftDue ? '还有 ' + leftDue + ' 张到期（刚才答错的 10 分钟后会再到期）。' : '今天的复习卡都做完了。') + '错题本还剩 ' + store.wrongBook.length + ' 题。']);
       W.__ko.finished = { review: true };
-      s.dock.innerHTML = ''; s.dock.appendChild(el('a', { class: 'btn primary', href: '#/review', id: 'backReview' }, '回复习页'));
+      var nextL = LESSONS.filter(function (l) { return !store.done[l.id]; })[0];
+      s.dock.innerHTML = '';
+      if (nextL && s.lesson.id === 'SRS') s.dock.appendChild(el('a', { class: 'btn primary', href: '#/lesson/' + nextL.id, id: 'nextLesson' }, '② 接着上课：第 ' + nextL.no + ' 课'));
+      s.dock.appendChild(el('a', { class: 'btn' + (nextL && s.lesson.id === 'SRS' ? '' : ' primary'), href: '#/review', id: 'backReview' }, '回复习页'));
       return;
     }
     var q = stats.quiz || { score: 0, total: 1 };
@@ -792,7 +882,11 @@
     if (!prev || prev.skipped || prev.stars <= stars) store.done[s.lesson.id] = { stars: stars, score: q.score, total: q.total, minutes: min, at: Date.now() };
     store.current = null; store.minutes = (store.minutes || 0) + min;
     addLessonCards(s.lesson, stats);
+    // 具体错题留给下一课热身引用；易混点累计进 weak（「老朋友」）
+    var rc = s.runner.recap(); rc.at = Date.now(); store.last = rc;
+    Object.keys(rc.tags).forEach(function (t) { store.weak[t] = (store.weak[t] || 0) + rc.tags[t]; if (!store.weakSrc[t]) store.weakSrc[t] = s.lesson.id; });
     save();
+    W.__ko.recap = rc;
     var ev = stats.events, evText = Object.keys(ev).map(function (k) { return ({ hint: '提示', reveal: '给答案', requeue: '重出', slowdown: '放慢', speedup: '加速', challenge: '挑战题', quizFail: '小测补救', quizPass: '小测通过', focus: '换讲法+专项练', shadowBad: '跟读重练', rushed: '提醒别急', matchWrong: '配对试错', skipTeach: '跳过讲解', setSummary: '阶段小结', typeHint: '听写看提示' }[k] || k) + '×' + ev[k]; }).join('，');
     await teacher(s, ['下课！这节课用了约 ' + min + ' 分钟。']);
     var nextL = LESSONS.filter(function (l) { return l.no === s.lesson.no + 1; })[0];
@@ -800,9 +894,104 @@
       el('div', { class: 'stars' }, '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars)),
       el('div', null, '小测 ' + q.score + ' / ' + q.total + '，首次答对 ' + stats.firstTry + ' 题，首次答错 ' + stats.wrongFirst + ' 题'),
       evText ? el('small', null, '老师的分支：' + evText) : null,
-      el('div', { class: 'hero-actions' }, nextL ? el('a', { class: 'btn primary', href: '#/lesson/' + nextL.id }, '下一课：' + nextL.title) : el('span', null, '第 1～' + LESSONS.length + ' 课完成！第 12 课在规划中。'),
+      el('div', { class: 'hero-actions' }, nextL ? el('a', { class: 'btn primary', href: '#/lesson/' + nextL.id }, '下一课：' + nextL.title) : el('a', { class: 'btn primary', href: '#/exit' }, '入门 12 课完成！去做结业测验'),
         el('a', { class: 'btn', href: '#/review' }, '复习'), el('a', { class: 'btn', href: '#/' }, '目录'))));
     W.__ko.finished = { stars: stars, quiz: q, events: ev };
+  }
+
+  // ───────── 入学小测 ─────────
+  var LESSON_OF_TAG = { 'eo-o': 'L1', 'eu-u': 'L1', 'o-u': 'L1', 'eo-eu': 'L1', 'a-eo': 'L1', 'y-glide': 'L6', 'w-glide': 'L7', 'wa-wo': 'L7', 'n-r': 'L2', 'lax-asp': 'L4', 'lax-tense': 'L5', 'asp-tense': 'L5', 'yeo-yo': 'L6', 'wa-wo': 'L7', 'jong-nasal': 'L8', 'jong-stop': 'L8', 'jong-none': 'L8', rule: 'L9', phrase: 'L10', particle: 'L11', copula: 'L12', subj: 'L12' };
+  function renderPlacementIntro() {
+    view.innerHTML = '';
+    var prevRes = store.placement;
+    view.appendChild(el('section', { class: 'card review placement', id: 'placementIntro' },
+      el('h2', null, '入学小测（3～4 分钟）'),
+      el('p', null, '目的：找出哪些课对你多余、哪些易混点是你的重点。分两部分：'),
+      el('ul', null, el('li', null, '听辨（不需要认识韩文）：两个音一样吗？三个音里刚才那个是第几个？考 ㅓ/ㅗ、ㅡ/ㅜ、平音/送气/紧音、收音。'),
+        el('li', null, '认读（可选）：看韩文选罗马音，不认识就点「不认识」，别猜。')),
+      el('p', null, '结果会：① 建议哪些课可以「快速版」或跳过（你可以改）；② 把你听错的易混点预先记下，热身和讲到它时老师会先练。'),
+      el('div', { class: 'hero-actions' },
+        el('button', { class: 'btn primary', type: 'button', id: 'placeListenOnly', onclick: function () { startPlacement(false); } }, '我完全不认识韩文（只做听辨，约 2 分钟）'),
+        el('button', { class: 'btn', type: 'button', id: 'placeFull', onclick: function () { startPlacement(true); } }, '我认识一些（听辨 + 认读，约 4 分钟）'),
+        el('a', { class: 'btn ghost', href: '#/' }, prevRes ? '回目录（保留上次结果）' : '先不做，回目录'))));
+  }
+  function startPlacement(withRead) { ttsReady.then(function () { startPlacement0(withRead); }); }
+  function startPlacement0(withRead) {
+    // 没有任何韩语声音时听辨没法做：只做认读（否则会把「听不到」误判成易混点）
+    var listen = TTS.hasVoice() ? PLACE.listen : [];
+    if (!listen.length && !withRead) { renderPlacementIntro(); view.insertBefore(el('p', { class: 'novoice' }, '🔇 没检测到韩语语音，听辨部分没法做。可以先选「认识一些」只做认读，或者直接从第 1 课开始。'), view.firstChild); return; }
+    var items = listen.concat(withRead ? PLACE.read : []);
+    var quiz = listen.length ? [{ say: '听辨：每题会自动播放，可以点「再听一次」。凭感觉选，不用想太久。' }, { set: listen }] : [{ say: '没有韩语语音，这次只做认读。' }];
+    if (withRead) quiz.push({ say: '认读：看韩文选罗马音。不认识就点「不认识」——猜对了反而会让建议不准。' }, { set: PLACE.read });
+    var pseudo = { id: 'PLACE', no: 0, title: '入学小测', letters: [], exam: true, goals: ['找出重点和可以跳过的课'], stages: { quiz: quiz } };
+    location.hash = '#/exam-run';
+    openLesson(pseudo, { exam: 'placement', title: '入学小测', examItems: items });
+  }
+  var PLAN_ZH = { normal: '完整版', compress: '快速版', skip: '跳过' };
+  async function finishPlacement(s, stats) {
+    var r = C.scorePlacement(stats.items, s.examItems, KNOWS_JA), now = Date.now();
+    store.placement = { at: now, tags: r.tags, tagN: r.tagN, read: r.read, readN: r.readN, why: r.why, focus: r.focus, plan: r.plan };
+    // 预置易混点：记进 weak（老师会叫它「老朋友」）+ 错题本（字母学到时热身会考）
+    Object.keys(r.tags).forEach(function (t) { store.weak[t] = Math.max(store.weak[t] || 0, r.tags[t]); store.weakSrc[t] = 'placement'; });
+    r.wrongs.forEach(function (w) { if (!store.wrongBook.some(function (x) { return x.ko === w.ko; })) store.wrongBook.push({ ko: w.ko, t: 'listen', lesson: 'PLACE', tag: w.tag, n: 1, last: now }); srsFromWrong(w.ko, w.tag); });
+    save();
+    var weakNames = Object.keys(r.tags).map(function (t) { return C.TAG_ZH[t]; });
+    var lOk = Object.keys(r.tagN).reduce(function (a, t) { return a + r.tagN[t] - (r.tags[t] || 0); }, 0), lN = Object.keys(r.tagN).reduce(function (a, t) { return a + r.tagN[t]; }, 0);
+    await teacher(s, ['小测做完了：听辨 ' + lOk + '/' + lN + ' 题对。' + (weakNames.length ? '你的重点：' + weakNames.join('、') + '。讲到它们时我会先点名、热身先练。' : '听辨没有错，很好。'),
+      '下面是我对每课的建议，你可以直接改：']);
+    var rows = el('div', { class: 'tag-table' }, Object.keys(r.tagN).map(function (t) { var bad = r.tags[t] || 0;
+      return el('div', { class: 'tt-row' + (bad ? ' bad' : ''), 'data-tag': t }, el('b', null, C.TAG_ZH[t]), el('span', null, (r.tagN[t] - bad) + '/' + r.tagN[t]), el('small', null, bad ? '重点' : '✓')); }));
+    var sel = {};
+    var planRows = el('div', { class: 'plan-rows' }, LESSONS.filter(function (L) { return r.plan[L.id] && (r.plan[L.id] !== 'normal' || r.why[L.id]); }).map(function (L) {
+      var v = r.plan[L.id], box = el('select', { 'data-lesson': L.id, onchange: function (ev) { sel[L.id] = ev.target.value; } },
+        ['normal'].concat(L.letters.length ? ['compress'] : [], ['skip']).map(function (o) { return el('option', { value: o, selected: o === v }, PLAN_ZH[o]); }));
+      sel[L.id] = v;
+      return el('div', { class: 'plan-row' }, el('b', null, '第 ' + L.no + ' 课'), el('span', null, L.title), box, el('small', null, r.why[L.id] || ''));
+    }));
+    widget(s, el('div', { class: 'card placement-result', id: 'placementResult' }, el('div', { class: 'ct-title' }, '听辨结果'), rows, el('div', { class: 'ct-title' }, '每课建议（可改）'), planRows));
+    W.__ko.finished = { exam: 'placement', result: r };
+    s.dock.innerHTML = '';
+    s.dock.appendChild(el('button', { class: 'btn primary', type: 'button', id: 'applyPlan', onclick: function () {
+      Object.keys(sel).forEach(function (id) { var L = lessonById(id); if (sel[id] === 'skip') { if (!store.done[id]) skipLesson(L, true); store.plan[id] = 'skip'; } else store.plan[id] = sel[id]; });
+      save(); location.hash = '#/';
+    } }, '按这个计划开始'));
+  }
+
+  // ───────── 结业测验 ─────────
+  function startExit() {
+    var items = C.buildExit(EXIT, C.rngFrom(Date.now() & 0xffff));
+    var part = function (k) { return items.filter(function (x) { return x.sec === k; }); };
+    var pseudo = { id: 'EXIT', no: 0, title: '结业测验', letters: [], exam: true, goals: ['入门出口检查'], stages: { quiz: [
+      { say: '结业测验 4 部分，约 6 分钟，不给提示，做完出「弱项报告」。' },
+      { say: 'A. 认读 20 个音节（含收音、紧音、复合元音），选罗马音。' }, { set: part('A') },
+      { say: 'B. 听辨 10 组最小对立，三选一。' }, { set: part('B') },
+      { say: 'C. 实际读音：写法和读音不一样的词。' }, { set: part('C') },
+      { say: 'D. 最后一题：不看提示写出自我介绍。' }, { set: part('D') }] } };
+    location.hash = '#/exam-run';
+    openLesson(pseudo, { exam: 'exit', title: '结业测验', examItems: items });
+  }
+  async function finishExit(s, stats) {
+    var rep = C.scoreExit(stats.items, EXIT), SEC = { A: '认读 20 个音节', B: '最小对立听辨', C: '实际读音（连音、鼻音化）', D: '3 句自我介绍' };
+    var byId = {}; s.examItems.forEach(function (it) { byId[it.id] = it; });
+    var weakTags = Object.keys(rep.tags).sort(function (a, b) { return rep.tags[b] - rep.tags[a]; });
+    store.exit = { at: Date.now(), pass: rep.pass, sections: {}, tags: rep.tags };
+    Object.keys(rep.sections).forEach(function (k) { var x = rep.sections[k]; store.exit.sections[k] = { ok: x.ok, n: x.n, pass: x.pass }; });
+    weakTags.forEach(function (t) { if (CON[t] && !CON[t].same) C.srsAdd(store.srs, 'contrast', t, Date.now(), 0); store.weak[t] = (store.weak[t] || 0) + rep.tags[t]; if (!store.weakSrc[t]) store.weakSrc[t] = 'EXIT'; });
+    save();
+    await teacher(s, [rep.pass ? '结业测验全部达标！入门阶段完成。' : '结业测验做完了。没达标的部分不用慌，下面是你的弱项报告：']);
+    widget(s, el('div', { class: 'card exit-report', id: 'exitReport' }, el('div', { class: 'ct-title' }, '你的弱项报告'),
+      Object.keys(rep.sections).map(function (k) { var x = rep.sections[k];
+        var ex = x.wrong.slice(0, 4).map(function (r) { var it = byId[r.id] || {};
+          if (it.t === 'free') return '还缺：' + C.checkFree(it, r.pick).missing.join('、');
+          if (it.t === 'choice') return it.ko + ' 你选了 ' + r.pick + '（应为 ' + it.ans + '）';
+          return C.mistakeText({ ko: r.ko, pick: r.pick, t: r.t }); });
+        return el('div', { class: 'ex-sec' + (x.pass ? ' ok' : ' bad'), 'data-sec': k }, el('b', null, k + '. ' + SEC[k]), el('span', null, x.ok + '/' + x.n + (x.pass ? ' ✓' : ' ✗') + '（要求 ≥ ' + Math.round(x.need * 100) + '%）'),
+          ex.length ? el('small', null, ex.join('；')) : null); }),
+      weakTags.length ? el('div', { class: 'ex-weak' }, el('b', null, '弱项（按错的次数）：'), weakTags.slice(0, 6).map(function (t) { var L = lessonById(LESSON_OF_TAG[t]);
+        return el('div', null, C.TAG_ZH[t] + ' 错 ' + rep.tags[t] + ' 次', L ? [' → ', el('a', { href: '#/lesson/' + L.id }, '回看第 ' + L.no + ' 课')] : null); }),
+        el('small', null, '这些易混对已加入今天的复习卡。')) : el('div', null, '没有明显弱项。')));
+    W.__ko.finished = { exam: 'exit', report: rep };
+    s.dock.innerHTML = ''; s.dock.appendChild(el('a', { class: 'btn primary', href: '#/', id: 'exitBack' }, '回目录'));
   }
 
   // ───────── 复习页：间隔重复复习卡 + 错题本 ─────────
@@ -815,17 +1004,18 @@
   }
   function renderReview() {
     view.innerHTML = '';
-    var now = Date.now(), ids = Object.keys(store.srs), due = C.srsDue(store.srs, now);
+    var now = Date.now(), ids = Object.keys(store.srs), plan = planToday(), due = plan.today;
     var byKind = {}; due.forEach(function (id) { var k = store.srs[id].kind; byKind[k] = (byKind[k] || 0) + 1; });
     var soon = ids.filter(function (id) { var d = store.srs[id].due; return d > now && d <= now + 7 * C.DAY; }).length;
     var boxes = [1, 2, 3, 4, 5].map(function (b) { return ids.filter(function (id) { return store.srs[id].box === b; }).length; });
     var sec = el('section', { class: 'card review srs', id: 'srsSection' },
       el('h2', null, '复习卡'),
-      el('p', { class: 'due-line', id: 'dueLine' }, ids.length ? el('b', null, '今天到期 ' + due.length + ' 张') : '还没有复习卡。学完一课（或在目录里点「我会了，跳过」）后，这课的字母、收音、例词和整句会变成复习卡。',
+      el('p', { class: 'due-line', id: 'dueLine' }, ids.length ? el('b', null, '今天到期 ' + due.length + ' 张 · 约 ' + plan.minutes + ' 分钟') : '还没有复习卡。学完一课（或在目录里点「我会了，跳过」）后，这课的核心词、整句和易混对会变成复习卡。',
         due.length ? '（' + Object.keys(byKind).map(function (k) { return KIND_ZH[k] + ' ' + byKind[k]; }).join(' · ') + '）' : '', ids.length ? '　未来 7 天还有 ' + soon + ' 张到期。' : ''),
+      plan.deferred.length ? el('p', { class: 'backlog', id: 'backlogLine' }, '⚠ 积压 ' + plan.due.length + ' 张，超过每日上限 ' + plan.max + ' 张：今天只练最易错的 ' + due.length + ' 张，其余 ' + plan.deferred.length + ' 张开始复习时自动顺延到后几天（不算答错、不降盒）。') : null,
       ids.length ? el('div', { class: 'boxes' }, boxes.map(function (n, i) { return el('div', { class: 'box' }, el('b', null, n), el('small', null, '第 ' + (i + 1) + ' 盒 · ' + ['1 天', '3 天', '7 天', '14 天', '30 天'][i])); })) : null,
-      ids.length ? el('p', null, el('small', null, '规则（Leitner 5 盒）：第一次就答对 → 升一盒，下次间隔 1→3→7→14→30 天；答错 → 回第 1 盒，10 分钟后再出。课前热身也会先抽到期的卡。')) : null,
-      due.length ? el('div', { class: 'hero-actions' }, el('button', { class: 'btn primary', type: 'button', id: 'startSrs', onclick: startSrsReview }, '开始复习（' + Math.min(due.length, 15) + ' 张）')) : null,
+      ids.length ? el('p', null, el('small', null, '规则（Leitner 5 盒）：第一次就答对 → 升一盒，下次间隔 1→3→7→14→30 天；答错 → 回第 1 盒，10 分钟后再出。每课只有 3～5 张核心卡 + 易混对；每天最多 ' + C.SRS_DAILY + ' 张，积压时先练最易错的。课前热身也会先抽到期的卡。')) : null,
+      due.length ? el('div', { class: 'hero-actions' }, el('button', { class: 'btn primary', type: 'button', id: 'startSrs', onclick: startSrsReview }, '开始今日复习（' + due.length + ' 张）')) : null,
       ids.length ? el('div', { class: 'chips', id: 'srsList' }, ids.slice().sort(function (a, b) { return store.srs[a].due - store.srs[b].due; }).slice(0, 40).map(function (id) {
         var c = store.srs[id];
         return el('span', { class: 'chip' + (c.due <= now ? ' due' : ''), 'data-card': id, 'data-due': c.due }, el('b', null, cardLabel(id, c)), ' ', el('small', null, KIND_ZH[c.kind] + ' · 第 ' + c.box + ' 盒 · ' + fmtDue(c.due)));
@@ -842,10 +1032,12 @@
       el('button', { class: 'btn', type: 'button', onclick: function () { if (confirm('清除全部学习进度？')) { localStorage.removeItem(KEY); store = load(); renderReview(); } } }, '清除全部进度')));
   }
   function startSrsReview() {
-    var due = C.srsDue(store.srs, Date.now());
-    var items = srsItems(due, Math.max(learnedUpTo(), 1), Math.random, 15);
+    var plan = planToday(), now = Date.now();
+    var deferred = plan.deferred.length ? C.srsDefer(store.srs, plan.deferred, now) : 0; // 积压保护：其余顺延，不滚雪球
+    if (deferred) save();
+    var items = srsItems(plan.today, Math.max(learnedUpTo(), 1), Math.random, plan.today.length);
     if (!items.length) { renderReview(); return; }
-    var pseudo = { id: 'SRS', no: 0, title: '今日复习', letters: [], goals: ['把到期的复习卡做一遍'], stages: { independent: [{ say: '今天到期 ' + due.length + ' 张，先做 ' + items.length + ' 张。第一次就答对的卡升一盒、过几天再见；答错的 10 分钟后再出。' }, { set: items }] } };
+    var pseudo = { id: 'SRS', no: 0, title: '今日复习', letters: [], goals: ['把今天的复习卡做一遍'], stages: { independent: [{ say: '今日复习 ' + items.length + ' 张，约 ' + plan.minutes + ' 分钟。第一次就答对的卡升一盒、过几天再见；答错的 10 分钟后再出。' + (deferred ? '积压的另外 ' + deferred + ' 张我顺延到后几天了。' : '') }, { set: items }] } };
     location.hash = '#/review-run'; document.body.classList.add('in-lesson');
     openLesson(pseudo, { review: true, title: '今日复习' });
   }
@@ -864,8 +1056,8 @@
 
   // ───────── 启动 ─────────
   initHeader();
-  TTS.init().then(function (has) { voiceBanner(has); });
+  var ttsReady = TTS.init(); ttsReady.then(function (has) { voiceBanner(has); });
   TTS.onChange(voiceBanner);
-  W.addEventListener('hashchange', function () { if (location.hash === '#/review-run') return; route(); });
-  if (location.hash === '#/review-run') location.hash = '#/review'; else route();
+  W.addEventListener('hashchange', function () { if (location.hash === '#/review-run' || location.hash === '#/exam-run') return; route(); });
+  if (location.hash === '#/review-run') location.hash = '#/review'; else if (location.hash === '#/exam-run') location.hash = '#/'; else route();
 })();

@@ -248,3 +248,44 @@ details.more dl { margin-top: 6px; }
 .box small { font-size: 11px; color: var(--muted); }
 .chip.due { border-color: var(--warn); background: #fff8ea; }
 .ct-title { font-weight: 700; margin-bottom: 6px; }
+
+/* ── 第 3 轮 ── */
+/* 进度条：桌面显示全名；窄屏 8 段等分、只显示两字短名，不横向溢出 */
+.stages li .short { display: none; }
+@media (max-width: 560px) {
+  .stages { overflow: hidden; padding: 6px 6px; gap: 3px; }
+  .stages li { flex: 1 1 0; min-width: 0; padding: 2px 0; text-align: center; font-size: 11px; white-space: nowrap; }
+  .stages li .full { display: none; }
+  .stages li .short { display: inline; }
+  .stages li.past::before { content: ""; }
+  .plan-row { grid-template-columns: 4em 1fr; }
+  .plan-row small { grid-column: 1 / -1; }
+}
+.backlog { display: block; color: var(--warn); font-size: 13px; margin-top: 4px; }
+.tag.plan { background: #e6f0ff; color: #2456a6; }
+.tag.focus { background: #ffe3e0; color: #a2321f; }
+.lc-head { display: flex; align-items: center; gap: 6px; }
+.lc-head .lc-status { margin-left: auto; }
+/* 快速版一屏速览 */
+.ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.ov-item { border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+.ov-item .glyph { width: 52px; height: 52px; font-size: 36px; }
+.ov-item small.ja { color: var(--ja); }
+.msg.branch-compress .bubble, .msg.weak-note .bubble { background: #eef4ff; border-color: #c8d8f5; }
+.msg.branch-recap .bubble, .msg.branch-warmRecap .bubble { background: #fff8ea; border-color: #f0d9a8; }
+/* 入学小测 / 结业测验 */
+.placement ul { margin: 4px 0 8px 1.2em; padding: 0; }
+.tag-table { display: grid; gap: 4px; margin-bottom: 10px; }
+.tt-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; padding: 4px 8px; border-radius: 8px; background: #f4f8f4; }
+.tt-row.bad { background: #fff1ee; }
+.plan-rows { display: grid; gap: 6px; }
+.plan-row { display: grid; grid-template-columns: 4.5em 1fr auto; gap: 4px 10px; align-items: center; border-top: 1px dashed var(--line); padding-top: 6px; }
+.plan-row small { grid-column: 2 / -1; color: var(--muted); }
+.exit-report .ex-sec { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 6px 8px; border-radius: 8px; margin-bottom: 4px; }
+.exit-report .ex-sec.ok { background: #eaf6ef; } .exit-report .ex-sec.bad { background: #fff1ee; }
+.exit-report .ex-sec small { grid-column: 1 / -1; color: var(--muted); }
+.exit-report .ex-weak { margin-top: 8px; display: grid; gap: 2px; }
+.free-form { flex-direction: column; align-items: stretch; }
+.free-in { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 10px; box-sizing: border-box; }
+/* 提问命中收音/音变：附上课件规则卡 */
+.rule-attach .ra-head { font-size: 13px; color: var(--pri); margin: 0 0 4px 2px; }

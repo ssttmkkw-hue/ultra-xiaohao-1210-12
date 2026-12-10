@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const W = {}; W.window = W; vm.createContext(W);
-for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/persona.js', 'js/hangul.js', 'js/core.js'])
+for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/persona.js', 'data/tests.js', 'js/hangul.js', 'js/core.js'])
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'web', f), 'utf8'), W, { filename: f });
 const H = W.KOHangul, C = W.KOCore, L = W.KO_LETTERS, WORDS = W.KO_WORDS, CH = W.KO_CHUNKS, CON = W.KO_CONTRASTS, J = W.KO_JONG, RU = W.KO_RULES, LESSONS = W.KO_LESSONS;
 const set = new Set();
@@ -21,7 +21,7 @@ Object.keys(WORDS).forEach(add); Object.keys(CH).forEach(add);
 for (const les of LESSONS) {
   const allowed = C.allowedLetters(LESSONS, les.no);
   for (const steps of Object.values(les.stages)) for (const s of steps) {
-    add(s.play); add(s.ko);
+    add(s.play); add(s.ko); if (s.ko) s.ko.split(/[,，]/).forEach(add); // gloss 卡只播逗号前的第一段
     if (s.compose) s.compose.forEach(([c, v, j]) => add(H.compose(c, v, j || '')));
     if (s.vchange) s.vchange.forEach(p => p.forEach(v => add(H.compose('ㅇ', v, ''))));
     if (s.words) s.words.forEach(add);
@@ -37,6 +37,10 @@ for (const les of LESSONS) {
   }
   Object.keys(WORDS).filter(w => WORDS[w].L === les.no).forEach(w => C.confusables(w, allowed).forEach(add));
 }
+// 第 3 轮：入学小测（AX / ABX）、结业测验（音节池答对后会播放、听辨三元组）
+const PL = W.KO_PLACEMENT, EX = W.KO_EXIT;
+PL.listen.forEach(it => { (it.pair || it.seq || []).forEach(add); add(it.play); });
+EX.sylPool.forEach(add); EX.listen.forEach(t => t.forEach(add)); EX.said.forEach(x => add(x.ko));
 const list = [...set].sort();
 fs.writeFileSync(path.join(__dirname, 'audio-list.json'), JSON.stringify(list, null, 0));
 console.log('需要朗读的文本：' + list.length + ' 条（单音节 ' + list.filter(x => H.syllables(x).length === 1).length + '）');

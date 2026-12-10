@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-/* 模拟 4 种学生走完第 1~11 课：node sim/simulate.js [每种学生人数=200] [输出=sim/report-2.md]
+/* 模拟 4 种学生走完第 1~12 课：node sim/simulate.js [每种学生人数=200] [输出=sim/report-3.md]
+ * 第 3 轮：L12（이/가、이에요/예요）；第 7 节改为对比「第 2 轮全量卡 + 每次 30 张」和「第 3 轮核心卡 + 每日 20 张积压保护」；
+ *          第 8 节：入学小测建议的「快速版」对 L2 用时 / 正确率的影响。
  * 第 2 轮：新增 L6~L11 的易混点参数（ㅕ/ㅛ、ㅘ/ㅝ、收音、音变、은/는…），choice 题型，以及「隔 1/3/7 天回来复习」的间隔重复场景（第 7 节）。
  * 关键点：用的是网页同一份 web/js/core.js（Runner）——提示、给答案、重出、放慢、加速、挑战题、小测补救都是真实分支。
  * 学生模型是参数化假设（见 PROFILES 注释），不是真人数据；报告用来发现课件结构问题，不用来预测真实成绩。
@@ -12,7 +14,7 @@ for (const f of ['data/letters.js', 'data/words.js', 'data/lessons.js', 'data/pe
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'web', f), 'utf8'), W, { filename: f });
 const H = W.KOHangul, C = W.KOCore, LESSONS = W.KO_LESSONS, WORDS = W.KO_WORDS;
 const N = +process.argv[2] || 200;
-const OUT = process.argv[3] || path.join(__dirname, 'report-2.md');
+const OUT = process.argv[3] || path.join(__dirname, 'report-3.md');
 
 /* ───── 学生模型（假设） ─────
  * tagErr：遇到某类易混点时第一次答错的概率。base：其他原因（手滑、没认出字形）的错误率。
@@ -27,16 +29,16 @@ const OUT = process.argv[3] || path.join(__dirname, 'report-2.md');
 const PROFILES = {
   zero: { name: '完全零基础（只会中文）', base: 0.08, learn: 0.6, rt: [3500, 7500], read: 5, shadowBad: 0.35, typeBase: 0.25,
     tagErr: { 'eo-o': 0.40, 'eu-u': 0.30, 'o-u': 0.15, 'eo-eu': 0.20, 'lax-asp': 0.15, 'lax-tense': 0.42, 'asp-tense': 0.30, 'n-r': 0.18, 'silent-ieung': 0.15, other: 0.10,
-      'yeo-yo': 0.35, 'wa-wo': 0.25, 'y-glide': 0.08, 'w-glide': 0.12, 'a-eo': 0.12, 'ae-e': 0.45, 'jong-nasal': 0.28, 'jong-stop': 0.40, 'jong-none': 0.15, rule: 0.40, phrase: 0.25, particle: 0.25 } },
+      'yeo-yo': 0.35, 'wa-wo': 0.25, 'y-glide': 0.08, 'w-glide': 0.12, 'a-eo': 0.12, 'ae-e': 0.45, 'jong-nasal': 0.28, 'jong-stop': 0.40, 'jong-none': 0.15, rule: 0.40, phrase: 0.25, particle: 0.25, copula: 0.20, subj: 0.22 } },
   ja: { name: '会日语（= kk）', base: 0.06, learn: 0.6, rt: [2800, 6000], read: 6, shadowBad: 0.25, typeBase: 0.15,
     tagErr: { 'eo-o': 0.48, 'eu-u': 0.42, 'o-u': 0.12, 'eo-eu': 0.15, 'lax-asp': 0.35, 'lax-tense': 0.25, 'asp-tense': 0.32, 'n-r': 0.04, 'silent-ieung': 0.06, other: 0.08,
-      'yeo-yo': 0.45, 'wa-wo': 0.25, 'y-glide': 0.06, 'w-glide': 0.10, 'a-eo': 0.10, 'ae-e': 0.45, 'jong-nasal': 0.38, 'jong-stop': 0.35, 'jong-none': 0.12, rule: 0.30, phrase: 0.12, particle: 0.15 } },
+      'yeo-yo': 0.45, 'wa-wo': 0.25, 'y-glide': 0.06, 'w-glide': 0.10, 'a-eo': 0.10, 'ae-e': 0.45, 'jong-nasal': 0.38, 'jong-stop': 0.35, 'jong-none': 0.12, rule: 0.30, phrase: 0.12, particle: 0.15, copula: 0.12, subj: 0.14 } },
   fast: { name: '学得快', base: 0.02, learn: 0.4, rt: [1100, 2300], read: 10, shadowBad: 0.08, typeBase: 0.04,
     tagErr: { 'eo-o': 0.12, 'eu-u': 0.10, 'o-u': 0.05, 'eo-eu': 0.05, 'lax-asp': 0.10, 'lax-tense': 0.12, 'asp-tense': 0.12, 'n-r': 0.03, 'silent-ieung': 0.02, other: 0.03,
-      'yeo-yo': 0.12, 'wa-wo': 0.06, 'y-glide': 0.02, 'w-glide': 0.03, 'a-eo': 0.03, 'ae-e': 0.20, 'jong-nasal': 0.10, 'jong-stop': 0.10, 'jong-none': 0.03, rule: 0.10, phrase: 0.04, particle: 0.05 } },
+      'yeo-yo': 0.12, 'wa-wo': 0.06, 'y-glide': 0.02, 'w-glide': 0.03, 'a-eo': 0.03, 'ae-e': 0.20, 'jong-nasal': 0.10, 'jong-stop': 0.10, 'jong-none': 0.03, rule: 0.10, phrase: 0.04, particle: 0.05, copula: 0.04, subj: 0.05 } },
   stubborn: { name: '总犯同样错误（ㅓ→ㅗ、平音↔紧音）', base: 0.06, learn: 0.6, rt: [2800, 6000], read: 6, shadowBad: 0.3, typeBase: 0.15, stuck: { 'eo-o': 0.97, 'lax-tense': 0.97, 'yeo-yo': 0.97 },
     tagErr: { 'eo-o': 0.80, 'eu-u': 0.35, 'o-u': 0.12, 'eo-eu': 0.15, 'lax-asp': 0.30, 'lax-tense': 0.70, 'asp-tense': 0.32, 'n-r': 0.04, 'silent-ieung': 0.06, other: 0.08,
-      'yeo-yo': 0.75, 'wa-wo': 0.25, 'y-glide': 0.06, 'w-glide': 0.10, 'a-eo': 0.10, 'ae-e': 0.45, 'jong-nasal': 0.38, 'jong-stop': 0.35, 'jong-none': 0.12, rule: 0.30, phrase: 0.12, particle: 0.15 } }
+      'yeo-yo': 0.75, 'wa-wo': 0.25, 'y-glide': 0.06, 'w-glide': 0.10, 'a-eo': 0.10, 'ae-e': 0.45, 'jong-nasal': 0.38, 'jong-stop': 0.35, 'jong-none': 0.12, rule: 0.30, phrase: 0.12, particle: 0.15, copula: 0.12, subj: 0.14 } }
 };
 const BRANCHES = ['hint', 'reveal', 'requeue', 'slowdown', 'focus', 'speedup', 'challenge', 'rushed', 'shadowBad', 'quizFail', 'quizPass'];
 const SHOW_TAGS = ['eo-o', 'eu-u', 'lax-asp', 'lax-tense', 'asp-tense', 'yeo-yo', 'wa-wo', 'jong-nasal', 'jong-stop', 'jong-none', 'rule', 'phrase', 'particle', 'other', 'none'];
@@ -108,10 +110,11 @@ function wrongValue(stu, item, tag) {
 }
 
 /* 跑一课，返回该课的统计 */
-function runLesson(stu, lesson, wrongBook, seed) {
+function runLesson(stu, lesson, wrongBook, seed, opts) {
   const rng = C.rngFrom(seed);
   const ctx = { letters: W.KO_LETTERS, words: WORDS, chunks: W.KO_CHUNKS, jong: W.KO_JONG, contrasts: W.KO_CONTRASTS, persona: W.KO_PERSONA, rng, knowsJa: true,
-    reviewItems: C.buildReview(wrongBook, lesson.no, LESSONS, WORDS, rng, 3), allowedLetters: C.allowedLetters(LESSONS, lesson.no) };
+    reviewItems: C.buildReview(wrongBook, lesson.no, LESSONS, WORDS, rng, 3), allowedLetters: C.allowedLetters(LESSONS, lesson.no), reviewAllowed: C.allowedLetters(LESSONS, lesson.no - 1),
+    compress: !!(opts && opts.compress), prev: opts && opts.prev, weak: (opts && opts.weak) || {} };
   const r = new C.Runner(lesson, ctx);
   const p = stu.p;
   let t = 0, u, guard = 0;
@@ -139,6 +142,7 @@ function runLesson(stu, lesson, wrongBook, seed) {
       case 'words': addT(u.stage, say + u.words.length * (T.audio + 1) + T.click, false, '例词 ' + u.words.join('、')); break;
       case 'table3': addT(u.stage, say + T.table3, false, '三分表'); break;
       case 'summary': addT(u.stage, T.summary, false, '要点'); break;
+      case 'overview': addT(u.stage, say + u.letters.reduce((a, ch) => a + (W.KO_LETTERS[ch].cue.length + W.KO_LETTERS[ch].ja.split('。')[0].length) / p.read + T.audio, 0) + u.contrasts.length * (4 * T.audio + 4) + T.click, false, '一屏速览'); break;
       case 'chunk': addT(u.stage, T.chunk, false, '今日一句'); break;
       case 'quizResult': addT(u.stage, say + T.quizResult, false, '小测结果'); break;
       case 'ex': {
@@ -168,7 +172,7 @@ function runLesson(stu, lesson, wrongBook, seed) {
     }
   }
   if (passiveRun > 75) longPassive.push({ stage: passiveStart.stage, from: passiveStart.label, sec: Math.round(passiveRun) });
-  return { talk: r.talkLog.slice(), min: t / 60, stageTime, events: r.stats.events, quiz: r.stats.quiz, firstTry: r.stats.firstTry, wrongFirst: r.stats.wrongFirst, wrongTags, itemFails, longPassive, maxEasyStreak, skipped: r.stats.skipped || 0 };
+  return { recap: r.recap(), talk: r.talkLog.slice(), min: t / 60, stageTime, events: r.stats.events, quiz: r.stats.quiz, firstTry: r.stats.firstTry, wrongFirst: r.stats.wrongFirst, wrongTags, itemFails, longPassive, maxEasyStreak, skipped: r.stats.skipped || 0 };
 }
 
 /* ───── 跑 ───── */
@@ -188,7 +192,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const f1 = x => (Math.round(x * 10) / 10).toFixed(1), f0 = x => String(Math.round(x)), P = x => Math.round(x * 100) + '%';
 const md = [];
 const summary = {};
-md.push('# 模拟验证报告 · 第 2 轮', '', `生成：\`node sim/simulate.js ${N}\`（${new Date().toISOString().slice(0, 10)}）。每种学生模拟 ${N} 人，按顺序上第 1～${LESSONS.length} 课（错题本跨课累积，热身题从错题本抽）。`, '',
+md.push('# 模拟验证报告 · 第 3 轮', '', `生成：\`node sim/simulate.js ${N}\`（${new Date().toISOString().slice(0, 10)}）。每种学生模拟 ${N} 人，按顺序上第 1～${LESSONS.length} 课（错题本跨课累积，热身题从错题本抽）。`, '',
   '> 学生模型是**参数化假设**（见 `sim/simulate.js` 顶部 PROFILES 注释），用来暴露课件结构问题（哪里会卡、哪里拖沓、分支有没有被触发），不代表真实学习者的成绩。时间模型：读老师气泡按每秒 5～10 字，听一次音 1.2 秒，作答时间按学生类型取均匀分布。', '');
 md.push('## 学生模型', '', '| 学生 | 基础失误 | ㅓ/ㅗ | ㅡ/ㅜ | 平/送气 | 平/紧 | 送气/紧 | ㅕ/ㅛ | 收音ㄴㅁㅇ | 收音ㄱㄷㅂ | 音变 | 은/는 | 提示后错误率×| 作答时间 |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const [pid, p] of Object.entries(PROFILES)) md.push(`| ${p.name} | ${P(p.base)} | ${P(p.tagErr['eo-o'])} | ${P(p.tagErr['eu-u'])} | ${P(p.tagErr['lax-asp'])} | ${P(p.tagErr['lax-tense'])} | ${P(p.tagErr['asp-tense'])} | ${P(p.tagErr['yeo-yo'])} | ${P(p.tagErr['jong-nasal'])} | ${P(p.tagErr['jong-stop'])} | ${P(p.tagErr.rule)} | ${P(p.tagErr.particle)} | ${p.learn}${p.stuck ? '（ㅓ/ㅗ、ㅕ/ㅛ、平/紧 ×0.97）' : ''} | ${p.rt[0] / 1000}–${p.rt[1] / 1000}s |`);
@@ -249,16 +253,15 @@ if (BASE) {
   for (const [pid, p] of Object.entries(PROFILES)) summary[pid].forEach((s, li) => { const b = BASE.summary[pid] && BASE.summary[pid][li]; if (!b) return;
     md.push(`| ${li === 0 ? p.name : ''} | ${s.lesson} | ${f1(b.med)} → ${f1(s.med)} | ${P(b.firstTry)} → ${P(s.firstTry)} | ${P(b.quiz)} → ${P(s.quiz)} | ${P(b.fail)} → **${P(s.fail)}** |`); });
 }
-// ── 7. 间隔重复：学完 11 课后，隔 1 / 3 / 7 天回来复习 ──
-// 记忆模型（假设）：每张卡有稳定度 S（天），隔 Δ 天能想起的概率 = exp(-Δ/S)。刚学完 S=1.5（易混对 S=0.8）；
-// 刚学完 S=2 天（易混对 S=1）；复习想起来 → S×3；没想起来 → S×0.6（≥1）并按 Leitner 回第 1 盒。每次回来最多做 30 张（复习页一次 15 张，按两轮算）。调度用网页同一份 core.srsGrade / srsDue。
-// 上课期间（第 0~10 天，每天 1 课）每课热身复习 3 张到期卡；第 11 天起只靠复习页，比较三种回来频率 + 完全不复习，看到第 41 天。
-function srsScenario(nStu) {
+// ── 7. 间隔重复：第 2 轮（全量卡 + 每次最多 30 张）vs 第 3 轮（核心卡 + 每日 20 张积压保护） ──
+// 记忆模型（假设）：每张卡有稳定度 S（天），隔 Δ 天能想起的概率 = exp(-Δ/S)。刚学完 S=4 天（易混对 S=2）；
+// 复习想起来 → S×3；没想起来 → S×0.6（≥1）并按 Leitner 回第 1 盒。调度用网页同一份 core.srsGrade / srsDue / srsPlan / srsDefer。
+// 上课期间（第 0~11 天，每天 1 课）每课热身复习 3 张；之后只靠复习页，比较几种回来频率，看到第 41 天。
+function srsScenario(nStu, policy) {
   const DAY = C.DAY, rows = [];
-  // 回来频率：从第 1 天起，每 gap 天打开一次复习页（每次最多 30 张）；gap=0 表示只靠课前热身（每课 3 张）
-  const regimes = [['每天开复习页', 1], ['每 3 天开一次', 3], ['每 7 天开一次', 7], ['只靠课前热身（3 张/课）', 0]];
+  const regimes = [['每天开复习页', 1], ['每 3 天开一次', 3], ['每 7 天开一次', 7], ['每 14 天开一次', 14], ['只靠课前热身（3 张/课）', 0]];
   for (const [name, gap] of regimes) {
-    let sessions = 0, reviews = 0, maxSess = 0, retained = 0, cardsN = 0, box4 = 0, lapses = 0, backlog = 0;
+    let sessions = 0, reviews = 0, maxSess = 0, retained = 0, cardsN = 0, box4 = 0, lapses = 0, backlog = 0, deferredN = 0;
     for (let s = 0; s < nStu; s++) {
       const rng = C.rngFrom(9000 + s * 13), srs = {}, mem = {};
       const learn = (id, t, now) => { mem[id] = { S: t === 'contrast' ? 2 : 4, last: now }; };
@@ -269,33 +272,55 @@ function srsScenario(nStu) {
       const END = 41;
       for (let day = 0; day <= END; day++) {
         const L = LESSONS[day];
-        if (L) { // 上课：热身 3 张到期卡 + 学新内容
+        if (L) {
           const now = day * DAY + 3600e3;
-          C.srsDue(srs, now).slice(0, 3).forEach(id => review(id, now));
+          (policy === 'r3' ? C.srsPlan(srs, now).today : C.srsDue(srs, now)).slice(0, 3).forEach(id => review(id, now));
           const add = (k, key) => { const id = C.srsAdd(srs, k, key, now); if (!mem[id]) learn(id, k, now); };
-          L.letters.forEach(x => add('letter', x));
-          Object.values(L.stages).flat().forEach(st => { if (st.jongCard) add('jong', st.jongCard); if (st.chunk) add('chunk', st.chunk);
-            (st.words || []).forEach(w => { if (WORDS[w] && WORDS[w].L === L.no) add('word', w); }); });
-          if (rng() < 0.6) add('contrast', ['eo-o', 'eu-u', 'lax-asp', 'lax-tense', 'yeo-yo', 'jong-nasal', 'jong-stop'][day % 7]);
+          if (policy === 'r3') C.lessonCoreCards(L, W.KO_CONTRASTS, WORDS, W.KO_CHUNKS).forEach(c => add(c.kind, c.key));
+          else { L.letters.forEach(x => add('letter', x));
+            Object.values(L.stages).flat().forEach(st => { if (st.jongCard) add('jong', st.jongCard); if (st.chunk) add('chunk', st.chunk);
+              (st.words || []).forEach(w => { if (WORDS[w] && WORDS[w].L === L.no) add('word', w); }); }); }
+          if (rng() < 0.6) add('contrast', ['eo-o', 'eu-u', 'lax-asp', 'lax-tense', 'yeo-yo', 'jong-nasal', 'jong-stop'][day % 7]); // 课上答错 → 易混对即时成卡（两种策略相同）
         }
         if (day === LESSONS.length) backlog += C.srsDue(srs, day * DAY).length;
-        if (gap && day >= 1 && day % gap === 0) { // 晚上开复习页
-          const now = day * DAY + 20 * 3600e3, due = C.srsDue(srs, now).slice(0, 30);
-          due.forEach(id => review(id, now)); sessions++; reviews += due.length; maxSess = Math.max(maxSess, due.length);
+        if (gap && day >= 1 && day % gap === 0) {
+          const now = day * DAY + 20 * 3600e3;
+          let todo;
+          if (policy === 'r3') { const plan = C.srsPlan(srs, now); deferredN += C.srsDefer(srs, plan.deferred, now); todo = plan.today; }
+          else todo = C.srsDue(srs, now).slice(0, 30);
+          todo.forEach(id => review(id, now)); sessions++; reviews += todo.length; maxSess = Math.max(maxSess, todo.length);
         }
       }
       const ids = Object.keys(srs); cardsN += ids.length;
       ids.forEach(id => { retained += Math.exp(-Math.max(0, (END + 1) * DAY - mem[id].last) / DAY / mem[id].S); if (srs[id].box >= 4) box4++; });
     }
-    rows.push({ backlog: backlog / nStu, name, sessions: sessions / nStu, reviews: reviews / nStu, perSess: sessions ? reviews / sessions : 0, maxSess, retention: retained / cardsN, box4: box4 / cardsN, cards: cardsN / nStu, lapses: lapses / nStu });
+    rows.push({ backlog: backlog / nStu, name, sessions: sessions / nStu, reviews: reviews / nStu, perSess: sessions ? reviews / sessions : 0, maxSess, retention: retained / cardsN, box4: box4 / cardsN, cards: cardsN / nStu, lapses: lapses / nStu, deferred: deferredN / nStu });
   }
   return rows;
 }
-const SRSR = srsScenario(Math.min(N, 200));
-md.push('', '## 7. 间隔重复：每 1 / 3 / 7 天回来复习（会日语的学生模型，第 0～41 天：前 11 天每天 1 课）', '',
-  '> 记忆模型是假设：想起概率 = exp(−距上次复习的天数 / 稳定度)；刚学完稳定度 4 天（课上已练过多遍；易混对 2 天），复习想起来 ×3、没想起来 ×0.6。调度用网页同一份 `core.srsGrade / srsDue`（Leitner 5 盒：1/3/7/14/30 天，答错 10 分钟后再到期）。每次打开复习页最多做 30 张；每课热身另做 3 张到期卡。「第 42 天平均记得」= 全部卡片在第 42 天（最后一次复习之后）的想起概率平均。', '',
-  '| 复习频率 | 复习卡/人 | 第 11 天积压的到期卡 | 打开复习页次数 | 每次复习张数（平均 / 最多） | 42 天复习总量/人 | 第 42 天平均记得 | 进第 4 盒以上 | 遗忘次数/人（含上课期间） |', '|---|---|---|---|---|---|---|---|---|');
-SRSR.forEach(x => md.push(`| ${x.name} | ${f0(x.cards)} | ${f0(x.backlog)} | ${f1(x.sessions)} | ${f1(x.perSess)} / ${x.maxSess} | ${f0(x.reviews)} | **${P(x.retention)}** | ${P(x.box4)} | ${f1(x.lapses)} |`));
+const SRS2 = srsScenario(Math.min(N, 200), 'r2'), SRS3 = srsScenario(Math.min(N, 200), 'r3');
+md.push('', '## 7. 间隔重复：第 2 轮「全量卡」vs 第 3 轮「核心卡 + 积压保护」（会日语的学生模型，第 0～41 天：前 12 天每天 1 课）', '',
+  '> 记忆模型是假设：想起概率 = exp(−距上次复习的天数 / 稳定度)；刚学完稳定度 4 天（易混对 2 天），复习想起来 ×3、没想起来 ×0.6。调度用网页同一份 `core.srsGrade / srsDue / srsPlan / srsDefer`。',
+  '> 第 2 轮：每课所有字母、收音、例词、整句都成卡，复习页每次最多 30 张（按两轮 15 张算）。第 3 轮：每课 3～5 张核心卡 + 易混对；每次最多 ' + C.SRS_DAILY + ' 张，超出的按「最易错优先」留下，其余顺延到后几天。「第 42 天平均记得」= 卡片在第 42 天的想起概率平均——**注意两种策略的卡片集合不同**（第 3 轮的卡少，是更核心的那部分），所以这一列不能直接比「谁记得更多」。每张卡按 10 秒估算用时。', '',
+  '| 复习频率 | 策略 | 复习卡/人 | 第 12 天积压 | 每次复习张数（平均 / 最多） | 每次约几分钟（平均） | 42 天复习总量/人 | 顺延张次/人 | 第 42 天平均记得 | 进第 4 盒以上 |', '|---|---|---|---|---|---|---|---|---|---|');
+SRS2.forEach((x, i) => { const y = SRS3[i];
+  md.push(`| ${x.name} | 第 2 轮 | ${f0(x.cards)} | ${f0(x.backlog)} | ${f1(x.perSess)} / ${x.maxSess} | ${f1(x.perSess * 10 / 60)} | ${f0(x.reviews)} | — | ${P(x.retention)} | ${P(x.box4)} |`);
+  md.push(`| | **第 3 轮** | **${f0(y.cards)}** | **${f0(y.backlog)}** | **${f1(y.perSess)} / ${y.maxSess}** | **${f1(y.perSess * 10 / 60)}** | ${f0(y.reviews)} | ${f0(y.deferred)} | ${P(y.retention)} | ${P(y.box4)} |`); });
+
+// ── 8. 入学小测建议的「快速版」：L2（ㄴㅁㄹ ≈ な・ま・ら行） ──
+const cmp = { normal: [], compress: [] };
+for (let i = 0; i < N; i++) for (const mode of ['normal', 'compress']) {
+  const stu = makeStudent(PROFILES.ja, C.rngFrom(5000 + i * 7)), wb = [];
+  runLesson(stu, LESSONS[0], wb, 31 + i * 3);
+  cmp[mode].push(runLesson(stu, LESSONS[1], wb, 77 + i * 3, { compress: mode === 'compress' }));
+}
+md.push('', '## 8. 「快速版」对第 2 课的影响（会日语的学生模型，先上完第 1 课）', '',
+  '> 入学小测里 ㄴ/ㄹ 听辨全对、会日语 → 建议第 2 课用快速版：导入 + 讲解 + 示范压成「一屏速览」（3 个字母 + ㄴ/ㄹ 对比卡），直接进引导练习。学生模型不区分「看了一屏速览」和「听完完整讲解」的学习效果（这正是模型测不出来的部分），所以正确率一列只说明「至少没有因为题目本身变难」。', '',
+  '| 版本 | 用时中位（分钟） | 首次答对率 | 小测均分 | 小测未过 |', '|---|---|---|---|---|');
+for (const [k, rs] of Object.entries(cmp)) {
+  const mins = rs.map(r => r.min).sort((a, b) => a - b), ft = mean(rs.map(r => r.firstTry / Math.max(1, r.firstTry + r.wrongFirst))), q = mean(rs.map(r => r.quiz ? r.quiz.score / r.quiz.total : 0)), fail = rs.filter(r => r.quiz && !r.quiz.pass).length / rs.length;
+  md.push(`| ${k === 'normal' ? '完整版' : '快速版'} | ${f1(mins[Math.floor(mins.length / 2)])} | ${P(ft)} | ${P(q)} | ${P(fail)} |`);
+}
 
 const NOTES = path.join(__dirname, path.basename(OUT).replace(/^report/, 'findings'));
 if (fs.existsSync(NOTES)) md.splice(md.findIndex(l => l.startsWith('## 学生模型')), 0, fs.readFileSync(NOTES, 'utf8').trim(), '');

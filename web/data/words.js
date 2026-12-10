@@ -184,7 +184,17 @@ window.KO_WORDS = {
   '사람': { rr: 'saram', zh: '人', ja: '人', L: 11 },
   '중국': { rr: 'jungguk', zh: '中国', ja: '中国', hanja: '中國', jaOn: 'ちゅうごく', L: 11 },
   '일본': { rr: 'ilbon', zh: '日本', ja: '日本', hanja: '日本', jaOn: 'にほん', L: 11 },
-  '친구': { rr: 'chingu', zh: '朋友', ja: '友達', L: 11 }
+  '친구': { rr: 'chingu', zh: '朋友', ja: '友達', L: 11 },
+
+  // 第 12 课：이거 뭐예요? · 이/가 · 이에요/예요
+  '이거': { rr: 'igeo', zh: '这个', ja: 'これ', L: 12 },
+  '그거': { rr: 'geugeo', zh: '那个（离对方近）', ja: 'それ', L: 12 },
+  '저거': { rr: 'jeogeo', zh: '那个（离双方都远）', ja: 'あれ', L: 12 },
+  '가방': { rr: 'gabang', zh: '包', ja: 'かばん', L: 12 },
+  '빵': { rr: 'ppang', zh: '面包', ja: 'パン', L: 12 },
+  '있어요': { rr: 'isseoyo', zh: '有；在', ja: 'あります・います', L: 12 },
+  '없어요': { rr: 'eopsseoyo', zh: '没有；不在', ja: 'ありません・いません', L: 12 },
+  '아니에요': { rr: 'anieyo', zh: '不是', ja: '〜ではありません', L: 12 }
 };
 
 /* 「今日一句」：整句先听先模仿，不要求拆解（字母还没学全）。rr 由 validate.js 复核。 */
@@ -214,5 +224,10 @@ window.KO_CHUNKS = {
   '저는 회사원입니다': { rr: 'jeoneun hoesawonimnida', zh: '我是公司职员', ja: '私は会社員です' },
   '저는 일본 사람입니다': { rr: 'jeoneun ilbon saramimnida', zh: '我是日本人', ja: '私は日本人です' },
   '저는 케이케이입니다': { rr: 'jeoneun keikeiimnida', zh: '我是 kk', ja: '私は kk です', say: '케이케이 = kk 的韩文写法。换成你自己的名字。' },
-  '제 이름은 김민수입니다': { rr: 'je ireumeun gimminsuimnida', zh: '我的名字是金民秀', ja: '私の名前はキム・ミンスです' }
+  '제 이름은 김민수입니다': { rr: 'je ireumeun gimminsuimnida', zh: '我的名字是金民秀', ja: '私の名前はキム・ミンスです' },
+  '이거 뭐예요?': { rr: 'igeo mwoyeyo?', zh: '这是什么？', ja: 'これ何ですか？' },
+  '이름이 뭐예요?': { rr: 'ireumi mwoyeyo?', zh: '你叫什么名字？', ja: 'お名前は何ですか？', say: '日语这里用「は」，韩语习惯用 이——先整句记，은/는 和 이/가 的细微区别以后再学。' },
+  '커피가 있어요?': { rr: 'keopiga isseoyo?', zh: '有咖啡吗？', ja: 'コーヒーがありますか？' },
+  '물이 있어요?': { rr: 'muri isseoyo?', zh: '有水吗？', ja: '水がありますか？' },
+  '그거 책이에요.': { rr: 'geugeo chaegieyo.', zh: '那是书。', ja: 'それは本です。' }
 };

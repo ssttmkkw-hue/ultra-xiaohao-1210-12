@@ -33,8 +33,23 @@ window.KO_PERSONA = {
     guidedDone: ['引导练习做完：{n} 题里第一次就对 {ok} 题。', '引导练习结束，{n} 题首次答对 {ok} 题。', '好，引导练习 {ok}/{n}。', '这一组 {n} 题，你一次做对 {ok} 题。', '引导练习完成（{ok}/{n}）。'],
     independentDone: ['独立练习做完：{ok}/{n}。', '独立练习结束，一次答对 {ok} 题（共 {n} 题）。', '自己做的这组：{ok}/{n}。', '独立练习 {ok}/{n}，马上小测。', '这组没有我帮忙，你做对了 {ok}/{n}。'],
     weakSpot: ['要多留意的是{tagName}（错了 {n} 次）。', '主要卡在{tagName}。', '{tagName}还需要再练练。', '弱点很清楚：{tagName}。', '下面注意{tagName}。'],
-    noWeakSpot: ['没有明显的弱点。', '没发现固定的错误模式。', '各方面都挺均衡。', '没有哪一类反复错，很好。', '错的都是零散的，不用担心。']
+    noWeakSpot: ['没有明显的弱点。', '没发现固定的错误模式。', '各方面都挺均衡。', '没有哪一类反复错，很好。', '错的都是零散的，不用担心。'],
+
+    /* 第 3 轮：引用学生具体答过什么（{prev} =「어머니（你选成 오머니）」，{prevKo} {prevPick} 分开用） */
+    repeatTagWord: ['又是{tagName}——刚才 {prev}。', '{tagName}又绊了一下：前面 {prevKo} 你也选成了 {prevPick}。', '还是{tagName}（第 {n} 次）。和刚才 {prevKo} → {prevPick} 是同一个坑。', '注意，这和刚才的 {prev} 是一类错：{tagName}。', '{tagName}第 {n} 次了，刚才是 {prevKo} 选成 {prevPick}。'],
+    fixedTagWord: ['对！你刚才把 {prevKo} 选成了 {prevPick}，这次 {ko} 稳稳拿下——{tagName}分清了。', '这次对了。刚才 {prevKo} 错成 {prevPick}，现在{tagName}你分得开了。{nudge}', '漂亮：前面 {prevKo} 是{tagName}的坑，这题同一个坑你没再掉进去。', '{ko} 对了。和刚才错的 {prevKo} 考的是同一对{tagName}——扳回来了。', '对。{tagName}：{prevKo} 那次选了 {prevPick}，这次没犹豫。{nudge}'],
+    oldFriend: ['又见面了，老朋友{tagName}。', '这是你的老朋友{tagName}——入学小测 / 上节课就错过。', '{tagName}，你之前就在这里绊过，别急。', '老对手{tagName}来了。', '{tagName}又出现了，这就是为什么它是你的重点。'],
+    weakSpotWord: ['要多留意的是{tagName}：{list}。', '主要卡在{tagName}——{list}。', '{tagName}还要再练：{list}。', '弱点很清楚，是{tagName}：{list}。', '下面注意{tagName}，刚才错的是 {list}。'],
+    recapToday: ['回顾一下：今天你错过 {list}。下节课热身先考它们。', '今天的错题：{list}。我记下了，下节课先热身这几个。', '今天卡住的地方：{list}。下节课一开始我们再碰一次。', '小结一下错过的：{list}。别担心，它们已经变成复习卡了。', '今天错的：{list}。下次见面我会先问你这些。'],
+    recapNone: ['今天没有错题，干净利落。', '今天一题都没错过，很稳。', '回顾一下：今天没有错题。', '今天零错题，下节课直接往前走。', '今天没在任何地方绊倒。'],
+    warmRecap: ['上节课{tagName}错了 {n} 次（{list}），今天先热身这一对。', '先回顾上节课：{tagName}错过 {n} 次——{list}。热身先练它。', '上节课你在{tagName}上错了 {n} 次：{list}。第一题就考它。', '记得上节课的 {list} 吗？都是{tagName}。先热身这一对。', '上节课的难点是{tagName}（{n} 次：{list}），我们先把它找回来。'],
+    warmRecapOld: ['上节课你的老朋友{tagName}又出现了 {n} 次（{list}），今天先热身这一对。', '老朋友{tagName}上节课又来了 {n} 次：{list}。热身先练它。', '{tagName}还是你的老对手：上节课 {list}。第一题就考它。', '上节课{tagName}又错了 {n} 次（{list}）——这是它第二次成为你的难点了，先热身。', '你和{tagName}的较量还没结束：上节课 {list}。先练这一对。'],
+    warmRecapPlain: ['上节课错过 {list}，先热身。', '先回顾上节课的错题：{list}。', '上节课 {list} 没对，热身再来一次。', '热身先看上节课错的：{list}。', '还记得 {list} 吗？先热身。']
   },
+  weakNote: '{tagName}你{src}错过，这一对是你的重点。',
+  compressSay: '这课用「快速版」：入学小测显示这部分对你不难，字母一屏看完，直接练习。',
+  revealPick: '你选的 {pick} 差在「{tagName}」。',
+  revealFree: '参考答案：{ans}',
 
   hint: {
     vowel: '元音不对：你选的 {pick} 是「{pickCue}」。再听一遍，这个音是这样吗？',
@@ -47,7 +62,8 @@ window.KO_PERSONA = {
     generic: '再听一遍，注意开头和嘴型。',
     jong: '收音不对：你选的收音 {pick} 是「{pickCue}」。再听一遍结尾：嘴唇有没有闭上？',
     jongMissing: '少了收音：结尾要「收住」（鼻音或堵住）。再听一遍最后那一下。',
-    same: '{pick} 和 {right} 读音一样，这里只能靠记拼写——这个词写 {right}。'
+    same: '{pick} 和 {right} 读音一样，这里只能靠记拼写——这个词写 {right}。',
+    free: '还缺：{missing}。'
   },
   revealChoice: '答案是「{ans}」。{explain}',
   reveal: '答案是 {ko}（{rr}）：{cue}。{tip}',

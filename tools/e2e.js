@@ -14,6 +14,13 @@
  *   5. 进度写入 localStorage，目录显示星级；错题本有内容，错题复习能走完
  *   6. 云端 AI：真实请求一次（网络可用时）；坏地址 → 自动降级脚本老师；挂起的服务器 → 超时降级；连续失败自动切回脚本
  *   7. 手机尺寸（390×844）截图
+ * 第 3 轮新增：
+ *  11. 第一次打开：目录首推「入学小测」；做完（只听辨）→ 每课建议（L2 快速版）+ 易混点预置；L2 用快速版上课（一屏速览）
+ *  12. 目录默认第一步是「今日复习（N 张 · 约 M 分钟）」；积压 > 上限时只做最易错的 20 张，其余顺延
+ *  13. 老师引用具体错题：收尾段「今天你错过 …」、下一课热身「上节课 … 」
+ *  14. 结业测验 A～D 走完，出弱项报告
+ *  15. 手机上 8 段进度条不横向溢出
+ *  16. 提问涉及收音/音变 → 附上课件规则卡；qwen4-max 额度用尽 → 不显示该选项 / 用时 403 自动隐藏并用 qwen-plus 重答
  */
 'use strict';
 const { spawn } = require('child_process');
@@ -107,6 +114,7 @@ const STEP = `(function (wrongEvery) {
       var rb = Array.prototype.slice.call(card.querySelectorAll('[data-label]')).filter(function (b) { return b.dataset.label === lab(k) && !b.disabled; })[0]; rb && rb.click(); return 'match';
     }
     case 'shadow': click('[data-self="' + (wantWrong ? 'bad' : 'good') + '"]'); return 'shadow';
+    case 'free': { var ta = q('.free-in'); if (!ta || ta.disabled) return 'wait'; ta.value = wantWrong ? '안녕하세요' : it.ko; q('.free-form').requestSubmit(); return 'free' + (wantWrong ? ':wrong' : ''); }
     case 'type': {
       var inp = q('.type-in'); if (!inp || inp.disabled) return 'wait';
       inp.value = wantWrong ? 'xx' + H.romanize(it.ko) : H.romanize(it.ko); q('.type-form').requestSubmit(); return 'type' + (wantWrong ? ':wrong' : '');
@@ -148,13 +156,37 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
     // 1 目录
     await goto(INDEX + '?fast=1');
     await evaluate('localStorage.clear(); true'); await goto(INDEX + '?fast=1');
-    const cat = await evaluate(`({ ready: document.querySelectorAll('.lesson-card:not(.planned)').length, planned: document.querySelectorAll('.lesson-card.planned').length, stats: !!document.getElementById('stats'), hooks: document.querySelectorAll('.lc-hook').length })`);
-    ok('目录页打开，11 课可学 + 1 课规划，每课有动机说明，有学习统计', cat.ready === 11 && cat.planned === 1 && cat.stats && cat.hooks === 11, JSON.stringify(cat));
+    const cat = await evaluate(`({ ready: document.querySelectorAll('.lesson-card:not(.planned)').length, planned: document.querySelectorAll('.lesson-card.planned').length, stats: !!document.getElementById('stats'), hooks: document.querySelectorAll('.lc-hook').length, first: (document.querySelector('.hero-actions .btn.primary') || {}).id })`);
+    ok('目录页打开，12 课全部可学，每课有动机说明，有学习统计', cat.ready === 12 && cat.planned === 0 && cat.stats && cat.hooks === 12, JSON.stringify(cat));
+    ok('第一次打开：目录默认第一步是「入学小测」', cat.first === 'placementLink', 'primary=' + cat.first);
     await shot('catalog-desktop', 1280, 860);
     // 跳课：「我会了，跳过」→ 标记跳过、内容进复习卡；按钮变成「重做本课」
     await evaluate(`document.querySelector('.lesson-card[data-id="L6"] [data-act="skip"]').click(); true`);
-    const sk = await evaluate(`({ status: document.querySelector('.lesson-card[data-id="L6"] .lc-status').textContent, btn: document.querySelector('.lesson-card[data-id="L6"] [data-act="open"]').textContent, cards: Object.keys(JSON.parse(localStorage.getItem('koux12.v1')).srs).filter(k => k.startsWith('L:ㅕ')).length })`);
-    ok('目录「我会了，跳过」：标记已跳过、本课字母进复习卡、可「重做本课」', sk.status === '已跳过' && sk.btn === '重做本课' && sk.cards === 1, JSON.stringify(sk));
+    const sk = await evaluate(`({ status: document.querySelector('.lesson-card[data-id="L6"] .lc-status').textContent, btn: document.querySelector('.lesson-card[data-id="L6"] [data-act="open"]').textContent, cards: Object.keys(JSON.parse(localStorage.getItem('koux12.v1')).srs) })`);
+    ok('目录「我会了，跳过」：标记已跳过、本课核心卡（3～5 张 + 易混对）进复习卡、可「重做本课」', sk.status === '已跳过' && sk.btn === '重做本课' && sk.cards.includes('W:우유') && sk.cards.length <= 6, JSON.stringify(sk));
+    await evaluate('localStorage.clear(); true');
+
+    // 11 入学小测（只听辨）：每 3 题故意错一次 → P3（ㅓ/ㅗ）、P6（ㅡ/ㅜ）、P9（平/送气）错；ㄴ/ㄹ 对 → L2 建议快速版
+    await goto(INDEX + '?fast=1#/placement');
+    await evaluate(`document.getElementById('placeListenOnly').click(); true`); await sleep(150); await evaluate('window.__solve = null; true');
+    let plDone = false;
+    for (let i = 0; i < 3000 && !plDone; i++) { plDone = await evaluate(`!!(window.__ko && window.__ko.finished && window.__ko.finished.exam === 'placement')`); if (!plDone) { await evaluate(STEP + '(3)'); await sleep(15); } }
+    const pl = await evaluate(`({ result: !!document.getElementById('placementResult'), bad: Array.from(document.querySelectorAll('.tt-row.bad')).map(x => x.dataset.tag), plan: Array.from(document.querySelectorAll('.plan-row select')).map(x => x.dataset.lesson + '=' + x.value) })`);
+    await evaluate(`(function(){ var c = document.getElementById('chat'); c.style.scrollBehavior = 'auto'; document.getElementById('placementResult').scrollIntoView({ block: 'start' }); return true; })()`); await sleep(200);
+    await shot('placement-result', 1280, 860);
+    await evaluate(`document.getElementById('applyPlan').click(); true`); await sleep(300);
+    const pst = await evaluate(`(function(){ var s = JSON.parse(localStorage.getItem('koux12.v1')); return { plan: s.plan, weak: s.weak, wb: s.wrongBook.map(w => w.ko), badge: (document.querySelector('.lesson-card[data-id="L2"] .tag.plan') || {}).textContent || '', focus: (document.querySelector('.lesson-card[data-id="L1"] .tag.focus') || {}).textContent || '' }; })()`);
+    ok('入学小测（只听辨）：做完出结果，听错的易混点标为重点，L2 建议快速版', plDone && pl.result && pl.bad.includes('eo-o') && pl.plan.includes('L2=compress'), JSON.stringify(pl));
+    ok('入学小测结果生效：易混点预置进 weak 和错题本，目录显示「快速版」「重点课」', pst.plan.L2 === 'compress' && pst.weak['eo-o'] >= 1 && pst.wb.includes('오') && pst.badge === '快速版' && pst.focus === '重点课', JSON.stringify(pst));
+    // L1 讲到 ㅓ/ㅗ 对比卡时点名；L2 快速版：一屏速览
+    try {
+      await runLesson('L1', 0, false);
+      const wn = await evaluate(`Array.from(document.querySelectorAll('.msg.weak-note .txt')).map(x => x.textContent)`);
+      ok('入学小测错过的 ㅓ/ㅗ：第 1 课讲到这一对时老师先点名', wn.some(t => /ㅓ\/ㅗ.*入学小测/.test(t)), JSON.stringify(wn));
+      const r2 = await runLesson('L2', 0, false);
+      const ov = await evaluate(`({ ov: document.querySelectorAll('.card.overview').length, letters: document.querySelectorAll('.letter-card').length })`);
+      ok('快速版：第 2 课讲解压成一屏速览（没有逐张字母卡），照样走到下课', ov.ov === 1 && ov.letters === 0, JSON.stringify(ov) + ` 小测 ${r2.quiz.score}/${r2.quiz.total}`);
+    } catch (e) { ok('入学小测后上 L1 / L2（快速版）', false, e.message); }
     await evaluate('localStorage.clear(); true');
 
     // 0 音频：mp3 能播
@@ -195,7 +227,7 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
     ok('没有韩语语音时显示降级横幅', !voice.has && voice.banner, JSON.stringify(voice));
 
     // 2 十一课走完（交替：全对 / 每 3 题先错一次 / 每 2 题先错一次；一部分无语音）
-    const plan = { L1: 3, L2: 0, L3: 2, L4: 3, L5: 2, L6: 3, L7: 2, L8: 3, L9: 2, L10: 3, L11: 0 }, novoiceRun = { L1: 1, L3: 1, L5: 1, L9: 1 };
+    const plan = { L1: 3, L2: 0, L3: 2, L4: 3, L5: 2, L6: 3, L7: 2, L8: 3, L9: 2, L10: 3, L11: 0, L12: 2 }, novoiceRun = { L1: 1, L3: 1, L5: 1, L9: 1 }, recaps = {};
     for (const id of Object.keys(plan)) {
       try {
         const r = await runLesson(id, plan[id], novoiceRun[id]);
@@ -203,6 +235,7 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
         // 老师气泡：同一句话不连续出现
         const rep = await evaluate(`(function(){ var t = Array.from(document.querySelectorAll('.msg.teacher .txt')).map(x => x.textContent), d = []; for (var i = 1; i < t.length; i++) if (t[i] === t[i-1] && t[i].length > 1) d.push(t[i]); return { n: t.length, dup: d }; })()`);
         allBubbles += rep.n; dupBubbles.push(...rep.dup.map(x => id + ':' + x));
+        recaps[id] = await evaluate(`({ recap: (document.querySelector('.msg.branch-recap .txt') || {}).textContent || '', warm: (document.querySelector('.msg.branch-warmRecap .txt') || {}).textContent || '', last: JSON.parse(localStorage.getItem('koux12.v1')).last })`);
         if (id === 'L8') await shot('lesson-L8-jong', 1280, 860);
         if (id === 'L1') {
           const nv = await evaluate(`document.querySelectorAll('.novoice').length`);
@@ -210,12 +243,17 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
         }
       } catch (e) { ok(`${id} 从热身走到下课`, false, e.message); }
     }
-    ok('老师气泡没有连续重复的句子（全部 11 课）', dupBubbles.length === 0, `共 ${allBubbles} 个老师气泡` + (dupBubbles.length ? '，重复：' + dupBubbles.slice(0, 5).join(' | ') : ''));
+    { const r3 = recaps.L3 || {}, r4 = recaps.L4 || {}, prevKo = ((r3.last || {}).mistakes || []).map(m => m.ko);
+      ok('老师引用具体错题：收尾段「今天你错过 …」列出本课错过的词', !!r3.recap && prevKo.length > 0 && prevKo.slice(0, 1).every(k => r3.recap.includes(k)), r3.recap.slice(0, 120));
+      ok('下一课开场回顾上节课的具体错误（L4 热身引用 L3 错过的词）', !!r4.warm && prevKo.some(k => r4.warm.includes(k)), r4.warm.slice(0, 140)); }
+    ok('老师气泡没有连续重复的句子（全部 12 课）', dupBubbles.length === 0, `共 ${allBubbles} 个老师气泡` + (dupBubbles.length ? '，重复：' + dupBubbles.slice(0, 5).join(' | ') : ''));
     // 中途截图：L3 讲解段
     await goto(INDEX + '?fast=1#/lesson/L3');
     for (let i = 0; i < 40; i++) { const r = await evaluate(STEP + '(0)'); if (await evaluate(`!!document.querySelector('.letter-card')`) && i > 12) break; await sleep(30); }
     await shot('lesson-desktop', 1280, 860);
     await shot('lesson-mobile', 390, 844, true);
+    const ovf = await evaluate(`(function(){ var b = document.querySelector('.stages'); return { bar: b.scrollWidth - b.clientWidth, page: document.documentElement.scrollWidth - window.innerWidth, labels: Array.from(b.querySelectorAll('li')).map(li => li.innerText.trim()).join(' ') }; })()`);
+    ok('手机（390 宽）：8 段进度条不横向溢出、整页不横向滚动', ovf.bar <= 1 && ovf.page <= 1, JSON.stringify(ovf));
     for (let i = 0; i < 300; i++) { await evaluate(STEP + '(2)'); if (await evaluate(`!!document.querySelector('.card.ex:not(.done)')`) && await evaluate(`!!document.querySelector('.msg.branch-hint')`)) break; await sleep(25); }
     await shot('exercise-mobile', 390, 844, true);
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 860, deviceScaleFactor: 1, mobile: false }, sid);
@@ -223,9 +261,16 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
     // 5 进度 & 错题本
     await goto(INDEX + '?fast=1#/');
     const prog = await evaluate(`({ store: JSON.parse(localStorage.getItem('koux12.v1')), done: document.querySelectorAll('.lesson-card.done').length })`);
-    ok('进度写入 localStorage，目录显示已完成', prog.done === 11 && Object.keys(prog.store.done).length === 11, `已完成 ${prog.done} 课，错题本 ${prog.store.wrongBook.length} 题，复习卡 ${Object.keys(prog.store.srs).length} 张`);
+    ok('进度写入 localStorage，目录显示已完成', prog.done === 12 && Object.keys(prog.store.done).length === 12, `已完成 ${prog.done} 课，错题本 ${prog.store.wrongBook.length} 题，复习卡 ${Object.keys(prog.store.srs).length} 张`);
     // 9 间隔重复：复习页显示到期卡，做完后到期时间更新
-    await evaluate(`(function(){ var s = JSON.parse(localStorage.getItem('koux12.v1')); var ids = Object.keys(s.srs); ids.slice(0, 40).forEach(function (id, i) { if (i % 2 === 0) s.srs[id].due = Date.now() - 3600e3; }); localStorage.setItem('koux12.v1', JSON.stringify(s)); return true; })()`);
+    { const ks = Object.keys(prog.store.srs), byK = {}; ks.forEach(k => { byK[k[0]] = (byK[k[0]] || 0) + 1; });
+      // 同样的 e2e 学生（每 2～3 题故意错一次）第 2 轮 11 课结束时是 233 张；这里要求 ≤ 120 张（核心卡 57 + 易混对 + 没有易混点的错题）
+      ok('复习卡总量显著减少：12 课走完 ≤ 120 张（第 2 轮同样的 e2e 学生 11 课 233 张）', ks.length <= 120, ks.length + ' 张，按类型 ' + JSON.stringify(byK)); }
+    await evaluate(`(function(){ var s = JSON.parse(localStorage.getItem('koux12.v1')); var ids = Object.keys(s.srs); ids.forEach(function (id) { s.srs[id].due = Date.now() + 5 * 864e5; }); ids.slice(0, 34).forEach(function (id) { s.srs[id].due = Date.now() - 3600e3; }); localStorage.setItem('koux12.v1', JSON.stringify(s)); return true; })()`);
+    await goto(INDEX + '?fast=1#/');
+    const home = await evaluate(`({ first: (document.querySelector('.hero-actions .btn.primary') || {}).id, text: (document.getElementById('todayReview') || {}).textContent || '', backlog: (document.querySelector('.hero .backlog') || {}).textContent || '' })`);
+    ok('目录默认第一步是「今日复习（N 张 · 约 M 分钟）」；积压超过上限时提示只练最易错的 20 张', home.first === 'todayReview' && /今日复习：20 张 · 约 \d+ 分钟/.test(home.text) && /积压 \d+ 张/.test(home.backlog), JSON.stringify(home));
+    await shot('catalog-today', 1280, 860);
     await goto(INDEX + '?fast=1#/review');
     const before = await evaluate(`({ line: document.getElementById('dueLine').textContent, srs: JSON.parse(localStorage.getItem('koux12.v1')).srs, now: Date.now() })`);
     const dueBefore = Object.keys(before.srs).filter(k => before.srs[k].due <= before.now);
@@ -238,6 +283,9 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
     const after = await evaluate(`({ srs: JSON.parse(localStorage.getItem('koux12.v1')).srs, now: Date.now() })`);
     const reviewed = dueBefore.filter(k => after.srs[k] && after.srs[k].reps > (before.srs[k].reps || 0));
     const moved = reviewed.filter(k => after.srs[k].due > before.now);
+    const deferred = dueBefore.filter(k => !reviewed.includes(k));
+    ok('积压保护：一次复习只做 20 张（不再 15 张一截），其余顺延到明天以后、不算答错', reviewed.length === 20 && deferred.length > 0 && deferred.every(k => after.srs[k].due >= before.now + 864e5 - 60e3 && after.srs[k].box === before.srs[k].box),
+      `到期 ${dueBefore.length}，复习 ${reviewed.length}，顺延 ${deferred.length}`);
     ok('做完复习：每张答过的卡到期时间都被更新（答对推后 1~30 天，答错 10 分钟后）', srsDone && reviewed.length > 0 && moved.length === reviewed.length,
       `到期 ${dueBefore.length} 张，本次复习 ${reviewed.length} 张，到期时间更新 ${moved.length} 张；示例 ${reviewed.slice(0, 3).map(k => k + ' 盒' + before.srs[k].box + '→' + after.srs[k].box).join('，')}`);
     await goto(INDEX + '?fast=1#/review');
@@ -291,6 +339,43 @@ async function runLesson(id, wrongEvery, novoice, maxSteps = 20000, extra = '') 
     ok('云端连续失败 2 次 → 开关自动切回脚本老师', mode === 'script', 'mode=' + mode);
     hang.close();
     await shot('cloud-fallback', 1280, 860);
+
+    // 14 结业测验：每 4 题故意错一次 → 弱项报告
+    await goto(INDEX + '?fast=1#/exit');
+    await sleep(200); await evaluate('window.__solve = null; true');
+    let exDone = false;
+    for (let i = 0; i < 4000 && !exDone; i++) { exDone = await evaluate(`!!(window.__ko && window.__ko.finished && window.__ko.finished.exam === 'exit')`); if (!exDone) { await evaluate(STEP + '(4)'); await sleep(15); } }
+    const ex = await evaluate(`({ secs: Array.from(document.querySelectorAll('#exitReport .ex-sec')).map(x => x.dataset.sec + ':' + x.querySelector('span').textContent), weak: (document.querySelector('#exitReport .ex-weak') || {}).textContent || '', saved: JSON.parse(localStorage.getItem('koux12.v1')).exit })`);
+    ok('结业测验：A 认读 20 / B 听辨 10 / C 实际读音 3 / D 自我介绍 走完，出弱项报告并存档', exDone && ex.secs.length === 4 && /A:\d+\/20/.test(ex.secs[0]) && /B:\d+\/10/.test(ex.secs[1]) && !!ex.saved, JSON.stringify(ex.secs) + ' ' + ex.weak.slice(0, 100));
+    await evaluate(`(function(){ var c = document.getElementById('chat'); c.style.scrollBehavior = 'auto'; var r = document.getElementById('exitReport'); r && r.scrollIntoView({ block: 'start' }); return true; })()`); await sleep(200);
+    await shot('exit-report', 1280, 860);
+
+    // 16 提问涉及收音 / 音变 → 附课件规则卡（脚本老师也附）
+    await goto(INDEX + '?fast=1#/lesson/L9');
+    await evaluate(`(function(){ var s=document.getElementById('teacherMode'); s.value='script'; s.dispatchEvent(new Event('change')); return true; })()`);
+    await evaluate(`(function(){ var i=document.getElementById('askInput'); i.value='한국어 为什么读成 한구거？'; i.form.requestSubmit(); return true; })()`);
+    await waitFor(`document.querySelector('.rule-attach')`, 8000).catch(() => {});
+    const ra = await evaluate(`Array.from(document.querySelectorAll('.rule-attach')).map(x => x.dataset.rule + ' ' + x.querySelector('.ra-head').textContent)`);
+    ok('提问「한국어 为什么读成 한구거」→ 自动附上课件的连音规则卡和规则读音', ra.some(t => /rule:liaison.*\[한구거\]/.test(t)), JSON.stringify(ra));
+
+    // qwen4-max：① 切到云端时探测（真实网关，额度已用完）→ 选项不显示；② 用的时候网关回 403 → 隐藏并用 qwen-plus 重答（本地假网关，结果确定）
+    await goto(INDEX + '?fast=1#/lesson/L1');
+    await evaluate(`(function(){ var s=document.getElementById('teacherMode'); s.value='cloud'; s.dispatchEvent(new Event('change')); return true; })()`);
+    await waitFor(`JSON.parse(localStorage.getItem('koux12.v1')).settings.maxState`, 25000).catch(() => {});
+    const mx = await evaluate(`({ state: JSON.parse(localStorage.getItem('koux12.v1')).settings.maxState, hidden: document.querySelector('#modelSel option[value="qwen4-max"]').hidden, model: document.getElementById('modelSel').value })`);
+    ok('qwen4-max 额度用完时：模型列表里不显示它，默认 qwen-plus（切到云端时真实探测一次）', mx.model === 'qwen-plus' && (mx.state ? (mx.state.ok ? !mx.hidden : mx.hidden) : mx.hidden), JSON.stringify(mx));
+    const fake = http.createServer((req, res) => { if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST' }); return res.end(); }
+      let b = ''; req.on('data', d => b += d); req.on('end', () => { const m = JSON.parse(b || '{}').model; res.setHeader('Access-Control-Allow-Origin', '*');
+      if (m === 'qwen4-max') { res.writeHead(503, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ err: '指定模型调用失败', lastError: 'qwen4-max: HTTP 403: Free quota exhausted.' })); }
+      else { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ reply: 'ㅓ 下巴放低、嘴唇不圆；ㅗ 嘴唇撅圆。어(eo)、오(o)。' })); } }); });
+    await new Promise(r => fake.listen(0, '127.0.0.1', r));
+    await evaluate(`(function(){ window.KO_CLOUD_ENDPOINT = 'http://127.0.0.1:${fake.address().port}/'; var o = document.querySelector('#modelSel option[value="qwen4-max"]'); o.hidden = false; o.disabled = false; var m = document.getElementById('modelSel'); m.value = 'qwen4-max'; m.dispatchEvent(new Event('change')); return true; })()`);
+    await askQ('ㅓ 和 ㅗ 怎么分？');
+    await waitFor(`document.querySelectorAll('.tag.cloud').length > 0`, 10000).catch(() => {});
+    const mx2 = await evaluate(`({ cloud: document.querySelectorAll('.tag.cloud').length, hidden: document.querySelector('#modelSel option[value="qwen4-max"]').hidden, model: document.getElementById('modelSel').value, note: Array.from(document.querySelectorAll('.sysnote')).map(x => x.textContent).filter(t => /qwen4-max/.test(t)).join('|') })`);
+    ok('用 qwen4-max 时网关回 403（额度用完）→ 自动隐藏该选项、切到 qwen-plus 并重答', mx2.cloud > 0 && mx2.hidden && mx2.model === 'qwen-plus' && !!mx2.note, JSON.stringify(mx2));
+    fake.close();
+    await evaluate(`window.KO_CLOUD_ENDPOINT = null; true`);
 
     // 3 控制台
     ok('控制台无报错 / 无未捕获异常', errors.length === 0, errors.length ? errors.slice(0, 5).join(' | ') : '（云端失败用例产生的网络错误 ' + logs.length + ' 条属预期，已排除）');

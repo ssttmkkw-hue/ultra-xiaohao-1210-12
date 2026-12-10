@@ -46,7 +46,7 @@
   }
   var TAG_ZH = { 'eo-o': 'ㅓ/ㅗ', 'eu-u': 'ㅡ/ㅜ', 'o-u': 'ㅗ/ㅜ', 'eo-eu': 'ㅓ/ㅡ', 'a-eo': 'ㅏ/ㅓ', 'yeo-yo': 'ㅕ/ㅛ', 'wa-wo': 'ㅘ/ㅝ', 'ae-e': 'ㅐ/ㅔ 拼写',
     'y-glide': '有没有 y', 'w-glide': '有没有 w 滑音', 'lax-asp': '平音/送气音', 'lax-tense': '平音/紧音', 'asp-tense': '送气音/紧音', 'n-r': 'ㄴ/ㄹ', 'silent-ieung': 'ㅇ 不发音',
-    'jong-nasal': '收音 ㄴ/ㅁ/ㅇ', 'jong-stop': '收音 ㄱ/ㄷ/ㅂ', 'jong-none': '有没有收音', 'jong-same': '收音拼写', 'jong-other': '收音', 'rule': '音变规则', 'phrase': '句子/用法', 'particle': '은/는', other: '其他' };
+    'jong-nasal': '收音 ㄴ/ㅁ/ㅇ', 'jong-stop': '收音 ㄱ/ㄷ/ㅂ', 'jong-none': '有没有收音', 'jong-same': '收音拼写', 'jong-other': '收音', 'rule': '音变规则', 'phrase': '句子/用法', 'particle': '은/는', 'copula': '이에요/예요', 'subj': '이/가', other: '其他' };
   function contrastFor(a, b) {
     if (!a || !b) return null;
     if (VOWEL_CONTRAST[a + b]) return VOWEL_CONTRAST[a + b];
@@ -147,6 +147,11 @@
     }
     var d = H.diff(pick, ko);
     if (!d) return { part: 'none', tag: null, text: '' };
+    var res0 = diagnose0(d, pick, ko, item, P, L, J, cueOf);
+    if (item.t === 'type') res0.pickKo = pick;
+    return res0;
+  }
+  function diagnose0(d, pick, ko, item, P, L, J, cueOf) {
     if (d.lengthMismatch) return { part: 'length', tag: null, text: fill(P.hint.length, { n: H.syllables(ko).length }) };
     var sortedA = H.syllables(pick).slice().sort().join(''), sortedB = H.syllables(ko).slice().sort().join('');
     if (sortedA === sortedB) return { part: 'order', tag: null, text: P.hint.order };
@@ -162,14 +167,16 @@
     return { part: 'both', tag: contrastFor(d.jung && d.jung[0], d.jung && d.jung[1]), text: P.hint.both };
   }
 
-  function revealText(item, diag, ctx) {
+  function revealText(item, diag, ctx, value) {
     var L = ctx.letters, C = ctx.contrasts, P = ctx.persona;
     if (item.t === 'choice') return fill(P.revealChoice, { ans: item.ans || item.ko, explain: item.explain || '' });
+    if (item.t === 'free') return fill(P.revealFree, { ans: item.ko });
     var J = ctx.jong || {}, right = diag && diag.right, cue = right && diag.part === 'jong' ? '收音 ' + right + (J[JONG_REP[right]] ? ' ' + J[JONG_REP[right]].cue : '') : right && L[right] ? right + ' ' + L[right].cue : '';
     var c = diag && diag.tag && C[diag.tag], tip = '';
     if (c) tip = (ctx.knowsJa && c.ja) ? c.ja : c.lines[0];
     if (!cue) { var w = ctx.words[item.ko]; cue = w ? '意思是「' + w.zh + '」' : '再听一遍'; }
-    return fill(P.reveal, { ko: item.ko, rr: H.romanize(item.ko), cue: cue, tip: tip });
+    var picked = value != null && /[가-힣]/.test(String(value)) && String(value) !== item.ko && diag && realTag(diag.tag) ? fill(P.revealPick, { pick: item.t === 'read' ? H.romanize(String(value)) : String(value), tagName: TAG_ZH[diag.tag] }) : '';
+    return fill(P.reveal, { ko: item.ko, rr: H.romanize(item.ko), cue: cue, tip: tip }) + picked;
   }
 
   /* ───────── Runner ───────── */
@@ -179,10 +186,66 @@
     this.units = []; // 扁平化的步骤
     var self = this;
     STAGES.forEach(function (st) { (lesson.stages[st] || []).forEach(function (step) { self.units.push({ stage: st, step: step }); }); });
+    // 快速版（入学小测建议 / 学生自选）：导入 + 讲解 + 示范 压成一张「一屏速览」，直接进练习
+    if (ctx.compress && lesson.letters && lesson.letters.length) {
+      var first = -1; this.units = this.units.filter(function (u, i) { var drop = ['intro', 'teach', 'demo'].indexOf(u.stage) >= 0; if (drop && first < 0) first = i; return !drop; });
+      var cons = []; (lesson.stages.demo || []).concat(lesson.stages.teach || []).forEach(function (s0) { if (s0.contrast && cons.indexOf(s0.contrast) < 0) cons.push(s0.contrast); });
+      if (first >= 0) this.units.splice(first, 0, { stage: 'teach', step: { overview: lesson.letters, contrasts: cons, say: [ctx.compressWhy || ctx.persona.compressSay] } });
+      this.compressed = true;
+    }
     this.pos = 0; this.pending = []; this.set = null; this.cur = null;
     this.stats = { items: [], events: {}, byTag: {}, wrongFirst: 0, firstTry: 0, quiz: null, startedAt: Date.now() };
     this.streakWrong = 0; this.streakFast = 0; this.recentTags = []; this.tagCount = {}; this.focused = {}; this.focusDue = null;
     this.okStreak = 0; this.ackFixed = {}; this.recentLines = []; this.talkLog = [];
+    this.mistakes = []; this.recapped = false; this.weakNoted = {}; // 具体错在哪个词、选成了什么（老师引用用）
+  };
+  /* 一条错题记录 → 老师能直接说出口的短语：「어머니（你选成 오머니）」 */
+  function realTag(t) { return t && t !== 'other' && TAG_ZH[t] ? t : null; } // 「其他」不算易混点，老师不点名
+  function pickShown(m) { return m.t === 'read' && /[가-힣]/.test(m.pick) ? H.romanize(m.pick) : m.pick; }
+  function mistakeText(m) {
+    var p = pickShown(m);
+    if (m.t === 'choice') return m.ko + '（你选了「' + p + '」）';
+    if (m.t === 'type') return m.ko + '（你写成 ' + p + '）';
+    if (m.t === 'read') return m.ko + '（你读成 ' + p + '）';
+    return m.ko + '（你选成 ' + p + '）';
+  }
+  /* 同一个易混点的错题里，挑一条和当前题不同的（「刚才 어머니 你也选成了 오머니」） */
+  Runner.prototype.prevMistake = function (tag, exceptKo) {
+    for (var i = this.mistakes.length - 1; i >= 0; i--) { var m = this.mistakes[i]; if (m.tag === tag && m.ko !== exceptKo) return m; }
+    return null;
+  };
+  function groupMistakes(list) {
+    var by = {}, order = [];
+    list.forEach(function (m) { var k = realTag(m.tag) || '_'; if (!by[k]) { by[k] = []; order.push(k); } if (!by[k].some(function (x) { return x.ko === m.ko; })) by[k].push(m); });
+    order.sort(function (a, b) { return (a === '_') - (b === '_') || by[b].length - by[a].length; });
+    return order.map(function (k) { return { tag: k === '_' ? null : k, list: by[k] }; });
+  }
+  /* 课末回顾：引用今天具体错过的词 */
+  Runner.prototype.recapLines = function () {
+    var P = this.ctx.persona, g = groupMistakes(this.mistakes);
+    if (!g.length) return [this.say('recapNone')];
+    var parts = g.slice(0, 2).map(function (x) {
+      var ws = x.list.slice(0, 3).map(function (m) { return m.ko; }).join('、');
+      return x.tag ? ws + (x.list.length > 1 ? '，都是' : '，是') + '「' + TAG_ZH[x.tag] + '」' : '还有 ' + ws;
+    });
+    return [this.say('recapToday', { list: parts.join('；') })];
+  };
+  /* 给下一课用的摘要（网页存进 localStorage） */
+  Runner.prototype.recap = function () {
+    var seen = {}, ms = this.mistakes.filter(function (m) { if (seen[m.ko]) return false; seen[m.ko] = 1; return true; }).slice(0, 8);
+    var tags = {}; this.mistakes.forEach(function (m) { if (realTag(m.tag)) tags[m.tag] = (tags[m.tag] || 0) + 1; });
+    return { id: this.lesson.id, no: this.lesson.no, title: this.lesson.title, mistakes: ms, tags: tags };
+  };
+  /* 热身开场：回顾上节课的具体错误，并挑出要先练的那一对 */
+  Runner.prototype.warmRecap = function () {
+    var prev = this.ctx.prev, weak = this.ctx.weak || {};
+    if (!prev || !prev.mistakes || !prev.mistakes.length) return null;
+    var tags = Object.keys(prev.tags || {}).sort(function (a, b) { return prev.tags[b] - prev.tags[a]; });
+    var top = tags[0] || null, n = top ? prev.tags[top] : 0;
+    var ex = prev.mistakes.filter(function (m) { return !top || m.tag === top; }).slice(0, 2).map(mistakeText).join('、');
+    if (!top) return { tag: null, line: this.say('warmRecapPlain', { list: ex }) };
+    var old = (weak[top] || 0) > n; // 入学小测或更早的课里也错过：「老朋友」
+    return { tag: top, line: this.say(old ? 'warmRecapOld' : 'warmRecap', { tagName: this.tagName(top), n: n, list: ex }) };
   };
   /* ───────── 老师话术：按上下文选句，同一句不在最近 6 句里重复 ───────── */
   Runner.prototype.say = function (pool, vars) {
@@ -207,7 +270,9 @@
     }
     this.okStreak++;
     var fixed = (item.tags || []).filter(function (t) { return self.tagCount[t] && !self.ackFixed[t]; })[0];
-    if (fixed) { this.ackFixed[fixed] = true; return this.say('fixedTag', { tagName: this.tagName(fixed), n: this.tagCount[fixed], nudge: (C[fixed] && C[fixed].nudge) || '' }); }
+    if (fixed) { this.ackFixed[fixed] = true; var pm = this.prevMistake(fixed, item.ko);
+      if (pm) return this.say('fixedTagWord', { tagName: this.tagName(fixed), prevKo: pm.ko, prevPick: pickShown(pm), ko: item.ko, nudge: (C[fixed] && C[fixed].nudge) || '' });
+      return this.say('fixedTag', { tagName: this.tagName(fixed), n: this.tagCount[fixed], nudge: (C[fixed] && C[fixed].nudge) || '' }); }
     if ([3, 5, 8, 12, 16].indexOf(this.okStreak) >= 0) return this.say('streak', { n: this.okStreak });
     if (ms && ms < FAST_MS) return this.say('fast', v);
     if (ms && ms > SLOW_MS) return this.say('slowOk', v);
@@ -216,7 +281,12 @@
   Runner.prototype.talkWrong = function (e, diag, ms) {
     var n = diag.tag ? this.tagCount[diag.tag] || 0 : 0;
     if (ms && ms < RUSH_MS && e.attempts === 1) return this.say('rushed');
-    if (diag.tag && n >= 2 && TAG_ZH[diag.tag]) return this.say('repeatTag', { tagName: this.tagName(diag.tag), n: n });
+    if (realTag(diag.tag) && n >= 2) { var pm = this.prevMistake(diag.tag, e.item.ko);
+      if (pm) return this.say('repeatTagWord', { tagName: this.tagName(diag.tag), n: n, prev: mistakeText(pm), prevKo: pm.ko, prevPick: pickShown(pm) });
+      return this.say('repeatTag', { tagName: this.tagName(diag.tag), n: n }); }
+    // 入学小测 / 上节课错过的易混点，本课第一次又错：点名「老朋友」
+    var weak = this.ctx.weak || {};
+    if (realTag(diag.tag) && n === 1 && weak[diag.tag] && e.attempts === 1) return this.say('oldFriend', { tagName: this.tagName(diag.tag) });
     if (this.streakWrong >= 1 && e.attempts === 1) return this.say('streakWrong');
     if (this.stats.wrongFirst <= 1 && e.attempts === 1) return this.say('firstWrong');
     return this.say('wrong');
@@ -236,7 +306,7 @@
 
   Runner.prototype.prepareItem = function (item, mode) {
     var it = JSON.parse(JSON.stringify(item));
-    if (it.opts) it.opts = shuffle(it.opts, this.rng);
+    if (it.opts && !it.keepOrder) it.opts = shuffle(it.opts, this.rng);
     if (it.tiles) it.tiles = shuffle(it.tiles, this.rng);
     if (it.t === 'match') it.order = shuffle(it.pairs, this.rng);
     it.tags = itemTags(item);
@@ -263,13 +333,26 @@
       return this.next();
     }
     if (this.pos >= this.units.length) return { kind: 'end', stats: this.stats };
+    // 进入收尾段：先回顾今天具体错过的词
+    if (this.units[this.pos].stage === 'wrapup' && !this.recapped && !this.lesson.exam) { this.recapped = true; return { kind: 'say', stage: 'wrapup', lines: this.recapLines(), branch: 'recap' }; }
     var u = this.units[this.pos++], s = u.step;
     if (s.set || s.review != null) {
-      if (s.review != null) this.pending.push({ kind: 'say', stage: u.stage, lines: [this.ctx.reviewItems && this.ctx.reviewItems.length ? this.ctx.persona.review : this.ctx.persona.reviewEmpty] });
+      if (s.review != null) {
+        var wr = this.warmRecap(), self = this;
+        if (wr) { this.warmTag = wr.tag; this.pending.push({ kind: 'say', stage: u.stage, lines: [wr.line], branch: 'warmRecap' }); this.event('warmRecap'); }
+        else this.pending.push({ kind: 'say', stage: u.stage, lines: [this.ctx.reviewItems && this.ctx.reviewItems.length ? this.ctx.persona.review : this.ctx.persona.reviewEmpty] });
+        // 上节课最常错的那一对放在热身最前面（只用上节课为止学过的字母）
+        if (wr && wr.tag) { var drill = this.drillItems(wr.tag, this.ctx.reviewAllowed, 1);
+          if (drill.length) this.ctx.reviewItems = drill.map(function (d) { d.review = true; d.warmFocus = true; return d; }).concat((this.ctx.reviewItems || []).filter(function (x) { return x.ko !== drill[0].ko; })).slice(0, 4); }
+      }
       if (this.startSet(u)) return this.next();
       return this.next();
     }
     var base = { stage: u.stage, lines: s.say ? [].concat(s.say) : [], ja: !!s.ja, play: s.play };
+    if (s.overview) return Object.assign(base, { kind: 'overview', letters: s.overview, contrasts: s.contrasts || [] });
+    if (s.contrast && (this.ctx.weak || {})[s.contrast] && !this.weakNoted[s.contrast] && TAG_ZH[s.contrast]) { // 入学小测里错过的易混点：讲到它时点名
+      this.weakNoted[s.contrast] = true; base.lines = [fill(this.ctx.persona.weakNote, { tagName: this.tagName(s.contrast), src: (this.ctx.weakSrc || {})[s.contrast] || '之前' })].concat(base.lines);
+    }
     if (s.card) return Object.assign(base, { kind: 'card', letter: s.card });
     if (s.jongCard) return Object.assign(base, { kind: 'jong', letter: s.jongCard });
     if (s.rule) return Object.assign(base, { kind: 'rule', id: s.rule });
@@ -316,11 +399,12 @@
     if (item.t === 'match') {
       var ok = !value || !value.wrongs; res.correct = ok; res.done = true;
       if (!ok) { this.event('matchWrong'); }
-      res.lines.push(ok ? this.say('matchOk') : fill(this.say('matchMiss'), { n: value.wrongs }));
+      res.lines.push(ok ? this.say('matchOk') : this.say('matchMiss', { n: value.wrongs }));
       this.record(e, ok); this.afterItem(e, ok, ms, res); return res;
     }
 
-    var correct = item.t === 'type' ? this.checkTyped(item, value) : item.t === 'choice' ? value === (item.ans || item.ko) : value === item.ko;
+    var free = item.t === 'free' ? checkFree(item, value) : null;
+    var correct = item.t === 'type' ? this.checkTyped(item, value) : item.t === 'free' ? free.ok : item.t === 'choice' ? value === (item.ans || item.ko) : value === item.ko;
     res.correct = correct;
     if (correct) {
       res.done = true;
@@ -332,7 +416,8 @@
       return res;
     }
     // ── 答错 ──
-    var diag = diagnose(item, value, this.ctx); res.diag = diag; e.lastTag = diag.tag;
+    var diag = free ? { part: 'free', tag: item.tag || null, text: fill(P.hint.free, { missing: free.missing.join('、') }), missing: free.missing } : diagnose(item, value, this.ctx); res.diag = diag; e.lastTag = diag.tag;
+    if (e.attempts === 1 && item.t !== 'free') this.mistakes.push({ ko: item.ko, pick: item.t === 'type' ? (diag.pickKo || String(value)) : String(value), tag: realTag(diag.tag), t: item.t, stage: this.set ? this.set.stage : '' });
     if (item.t === 'read' && diag.text) diag.text = diag.text.replace(/再听一遍(结尾|开头)?/g, '再看一遍字形');
     this.okStreak = 0; if (diag.tag) this.ackFixed[diag.tag] = false;
     if (diag.tag) {
@@ -354,7 +439,7 @@
       if (e.attempts === 1) this.afterItem(e, false, ms, res, true);
       return res;
     }
-    res.done = true; res.lines.push(revealText(item, diag, this.ctx)); res.play = item.t === 'choice' && !item.play ? null : { text: item.play || item.ko }; res.branch.push('reveal'); this.event('reveal'); res.reveal = item.ko;
+    res.done = true; res.lines.push(revealText(item, diag, this.ctx, value)); res.play = item.t === 'choice' && !item.play ? null : { text: item.play || item.ko }; res.branch.push('reveal'); this.event('reveal'); res.reveal = item.ko;
     this.afterItem(e, false, ms, res);
     if ((mode === 'guided' || mode === 'independent') && !this.set.requeued[item.ko + item.t]) {
       this.set.requeued[item.ko + item.t] = 1; this.set.total++;
@@ -374,6 +459,7 @@
   Runner.prototype.record = function (e, firstOk, extra) {
     if (e.recorded) return; e.recorded = true; e.firstOk = firstOk;
     var rec = { t: e.item.t, ko: e.item.ko, stage: this.set ? this.set.stage : '', mode: e.mode, ok: firstOk, tags: e.item.tags, requeue: !!e.isRequeue };
+    if (e.item.id) { rec.id = e.item.id; rec.sec = e.item.sec; }
     if (extra) Object.assign(rec, extra);
     this.stats.items.push(rec);
     if (firstOk) this.stats.firstTry++; else this.stats.wrongFirst++;
@@ -432,8 +518,9 @@
     if ((set.mode === 'guided' || set.mode === 'independent') && set.done.length >= 4) {
       var graded = set.done.filter(function (d) { return d.firstOk != null && ['poll', 'shadow'].indexOf(d.item.t) < 0; });
       var okN = graded.filter(function (d) { return d.firstOk; }).length, tc = {}, worst = null;
-      graded.forEach(function (d) { if (!d.firstOk && d.lastTag && TAG_ZH[d.lastTag]) { tc[d.lastTag] = (tc[d.lastTag] || 0) + 1; if (!worst || tc[d.lastTag] > tc[worst]) worst = d.lastTag; } });
-      var weak = worst ? this.say('weakSpot', { tagName: this.tagName(worst), n: tc[worst] }) : this.say('noWeakSpot');
+      graded.forEach(function (d) { if (!d.firstOk && realTag(d.lastTag)) { tc[d.lastTag] = (tc[d.lastTag] || 0) + 1; if (!worst || tc[d.lastTag] > tc[worst]) worst = d.lastTag; } });
+      var exs = worst ? graded.filter(function (d) { return !d.firstOk && d.lastTag === worst; }).map(function (d) { return self.mistakes.filter(function (m) { return m.ko === d.item.ko && m.tag === worst; })[0]; }).filter(Boolean).slice(0, 2).map(mistakeText) : [];
+      var weak = worst ? (exs.length ? this.say('weakSpotWord', { tagName: this.tagName(worst), n: tc[worst], list: exs.join('、') }) : this.say('weakSpot', { tagName: this.tagName(worst), n: tc[worst] })) : this.say('noWeakSpot');
       this.event('setSummary');
       return { kind: 'say', stage: set.stage, lines: [this.say(set.mode === 'guided' ? 'guidedDone' : 'independentDone', { ok: okN, n: graded.length }) + weak], branch: 'summary' };
     }
@@ -441,6 +528,7 @@
     var score = set.done.filter(function (d) { return d.firstOk; }).length, total = set.done.length, pass = score / total >= PASS;
     var wrong = set.done.filter(function (d) { return !d.firstOk; });
     this.stats.quiz = { score: score, total: total, pass: pass, wrong: wrong.map(function (d) { return { t: d.item.t, ko: d.item.ko, tags: d.item.tags }; }) };
+    if (this.lesson.exam) return null; // 入学小测 / 结业测验：不补救，结果页统一出报告
     var out = { kind: 'quizResult', stage: 'quiz', score: score, total: total, pass: pass, wrong: this.stats.quiz.wrong,
       lines: [pass ? fill(P.quizPass, { score: score, total: total, comment: pickOne(P.quizPassComment, this.rng) }) : fill(P.quizFail, { score: score, total: total, need: Math.ceil(total * PASS) })] };
     if (pass) { this.event('quizPass'); return out; }
@@ -451,11 +539,11 @@
   };
 
   /* 专项小练：从对比卡的最小对立里挑 3 组已学字母能拼的，二选一听辨 */
-  Runner.prototype.drillItems = function (tag) {
-    var c = this.ctx.contrasts[tag], allowed = this.ctx.allowedLetters, rng = this.rng;
-    if (c.same) return [];
+  Runner.prototype.drillItems = function (tag, allowedIn, n) {
+    var c = this.ctx.contrasts[tag], allowed = allowedIn || this.ctx.allowedLetters, rng = this.rng;
+    if (!c || c.same) return [];
     var pairs = c.pairs.filter(function (p) { return !allowed || p.every(function (w) { return H.jamoSet(w).every(function (j) { return allowed[j]; }); }); });
-    pairs = shuffle(pairs, rng).slice(0, 3);
+    pairs = shuffle(pairs, rng).slice(0, n || 3);
     return pairs.map(function (p) { var ans = p[Math.floor(rng() * 2)]; return { t: 'listen', ko: ans, opts: shuffle(p, rng), drill: tag }; });
   };
 
@@ -624,10 +712,127 @@
     return out;
   }
 
+  /* ───────── 自由书写题（结业测验：不看提示写出 3 句自我介绍）─────────
+   * item.need：[{label, re: [韩文正则源, 罗马音正则源]}]，韩文或罗马音写都算 */
+  function checkFree(item, value) {
+    var raw = String(value || ''), ko = raw.replace(/\s/g, ''), rr = normalizeTyped(raw);
+    var missing = (item.need || []).filter(function (n) { return !(new RegExp(n.re[0]).test(ko) || (n.re[1] && new RegExp(n.re[1]).test(rr))); }).map(function (n) { return n.label; });
+    return { ok: !missing.length, missing: missing };
+  }
+
+  /* ───────── 复习卡：核心卡 + 积压保护 ─────────
+   * 第 3 轮：每课只把「核心卡」放进间隔重复（lesson.core 里 3～5 个词/整句 + 本课的易混对），
+   * 不再把每个字母、每个例词都做成卡（第 2 轮 11 课 ≈ 125 张 → 现在 12 课 ≈ 60 张）。答错的题照样即时变卡。 */
+  function lessonCoreCards(lesson, contrasts, words, chunks) {
+    var out = [];
+    (lesson.core || []).forEach(function (k) { if (words[k]) out.push({ kind: 'word', key: k }); else if (chunks[k]) out.push({ kind: 'chunk', key: k }); });
+    var seen = {};
+    STAGES.forEach(function (st) { (lesson.stages[st] || []).forEach(function (s) { if (s.contrast && contrasts[s.contrast] && !contrasts[s.contrast].same && !seen[s.contrast]) { seen[s.contrast] = 1; out.push({ kind: 'contrast', key: s.contrast }); } }); });
+    return out;
+  }
+  var SRS_DAILY = 20, SRS_SEC = 10;
+  /* 易错程度：答错次数越多、盒子越低、过期越久越靠前 */
+  function srsHardness(c, now) { return (c.lapses || 0) * 3 + (5 - (c.box || 1)) + Math.min(5, Math.max(0, (now - c.due) / DAY)) * 0.3; }
+  /* 今天该复习哪些卡：超过每日上限就只取最易错的前 N 张，其余顺延（不滚雪球） */
+  function srsPlan(srs, now, opts) {
+    opts = opts || {};
+    var max = opts.max || SRS_DAILY, can = opts.canAsk || function () { return true; };
+    var due = srsDue(srs, now).filter(can);
+    var ranked = due.slice().sort(function (a, b) { return srsHardness(srs[b], now) - srsHardness(srs[a], now) || srs[a].due - srs[b].due; });
+    var today = ranked.slice(0, max), deferred = ranked.slice(max);
+    return { due: due, today: today, deferred: deferred, minutes: today.length ? Math.max(1, Math.round((today.length * SRS_SEC + 30) / 60)) : 0, max: max };
+  }
+  /* 顺延：分摊到后面几天，每天不超过上限；不改盒子、不算答错 */
+  function srsDefer(srs, ids, now, max) {
+    max = max || SRS_DAILY;
+    ids.forEach(function (id, i) { srs[id].due = now + DAY * (1 + Math.floor(i / max)); srs[id].deferred = (srs[id].deferred || 0) + 1; });
+    return ids.length;
+  }
+
+  /* ───────── 入学小测：听辨（不需要认识韩文）+ 认读（可选）→ 建议 + 预置易混点 ─────────
+   * records：Runner.stats.items；items：小测题（带 sec / tag / lesson）。返回每个易混点的错误数、每课建议。 */
+  function scorePlacement(records, items, knowsJa) {
+    var byKo = {}; items.forEach(function (it) { byKo[it.id] = it; });
+    var tags = {}, tagN = {}, read = {}, readN = {}, wrongs = [];
+    records.forEach(function (r) {
+      var it = byKo[r.id]; if (!it) return;
+      if (it.sec === 'listen') { tagN[it.tag] = (tagN[it.tag] || 0) + 1; if (!r.ok) { tags[it.tag] = (tags[it.tag] || 0) + 1; wrongs.push({ ko: it.target || it.ko, pick: r.pick, tag: it.tag, t: 'choice' }); } }
+      if (it.sec === 'read') { readN[it.lesson] = (readN[it.lesson] || 0) + 1; if (r.ok) read[it.lesson] = (read[it.lesson] || 0) + 1; }
+    });
+    var readAll = function (L) { return readN[L] && read[L] === readN[L]; };
+    var ok = function (t) { return tagN[t] && !tags[t]; };
+    var plan = {}, why = {};
+    function set(L, v, w) { plan[L] = v; why[L] = w; }
+    if (readAll('L1') && ok('eo-o') && ok('eu-u')) set('L1', 'skip', '认读和 ㅓ/ㅗ、ㅡ/ㅜ 听辨全对'); else set('L1', 'normal', tags['eo-o'] || tags['eu-u'] ? 'ㅓ/ㅗ、ㅡ/ㅜ 听辨有错：这课是重点' : '从第一课开始打基础');
+    if (readAll('L2') && ok('n-r')) set('L2', 'skip', '认读和 ㄴ/ㄹ 听辨全对');
+    else if (ok('n-r') && knowsJa) set('L2', 'compress', 'ㄴ/ㄹ 听辨全对，ㄴㅁㄹ ≈ な・ま・ら行，讲解压成一屏');
+    else set('L2', 'normal', tags['n-r'] ? 'ㄴ/ㄹ 听辨有错' : '');
+    if (readAll('L3')) set('L3', 'skip', '平音词认读全对'); else set('L3', 'normal', '');
+    if (readAll('L4') && ok('lax-asp')) set('L4', 'skip', '认读和平音/送气音听辨全对'); else set('L4', 'normal', tags['lax-asp'] ? '平音/送气音听辨有错：这课是重点' : '');
+    set('L5', 'normal', tags['lax-tense'] || tags['asp-tense'] ? '紧音听辨有错：这课是重点' : '');
+    set('L6', 'normal', tags['yeo-yo'] ? 'ㅕ/ㅛ 听辨有错：这课是重点' : '');
+    if (readAll('L8') && ok('jong-nasal')) set('L8', 'compress', '带收音的词认读全对'); else set('L8', 'normal', tags['jong-nasal'] ? '收音 ㄴ/ㅁ/ㅇ 听辨有错：这课是重点' : '');
+    if (readAll('L8')) set('L9', 'skip', '한국어 读对了（已经会连音）');
+    var focus = Object.keys(why).filter(function (L) { return /重点/.test(why[L]); });
+    return { tags: tags, tagN: tagN, read: read, readN: readN, plan: plan, why: why, focus: focus, wrongs: wrongs };
+  }
+
+  /* ───────── 结业测验（research/00-curriculum.md 第 5 节的出口检查）─────────
+   * A 认读 20 个音节（含收音、紧音、复合元音）≥ 18；B 10 组最小对立听辨（三选一）≥ 70%；
+   * C 한국어 / 감사합니다 / 입니다 的实际读音；D 不看提示写出 3 句自我介绍。 */
+  function buildExit(spec, rng) {
+    var items = [];
+    var allAllowed = null;
+    shuffle(spec.sylPool, rng).slice(0, spec.readN || 20).forEach(function (ko) {
+      var ds = confusables(ko, allAllowed).filter(function (x) { return H.romanize(x) !== H.romanize(ko); });
+      var seen = {}; seen[H.romanize(ko)] = 1;
+      ds = shuffle(ds, rng).filter(function (x) { var r = H.romanize(x); if (seen[r]) return false; seen[r] = 1; return true; }).slice(0, 3);
+      items.push({ t: 'read', ko: ko, opts: shuffle([ko].concat(ds), rng), sec: 'A' });
+    });
+    shuffle(spec.listen, rng).slice(0, spec.listenN || 10).forEach(function (trip) {
+      var ans = trip[Math.floor(rng() * trip.length)];
+      items.push({ t: 'listen', ko: ans, opts: shuffle(trip, rng), sec: 'B' });
+    });
+    spec.said.forEach(function (x) { items.push(Object.assign({ t: 'choice', sec: 'C', tag: 'rule' }, x)); });
+    items.push(Object.assign({ t: 'free', sec: 'D', tag: 'phrase' }, spec.intro));
+    return items.map(function (it, i) { it.id = 'X' + i; return it; });
+  }
+  function scoreExit(records, spec) {
+    var sec = {}; ['A', 'B', 'C', 'D'].forEach(function (k) { sec[k] = { ok: 0, n: 0, wrong: [] }; });
+    records.forEach(function (r) { var k = r.sec; if (!sec[k]) return; sec[k].n++; if (r.ok) sec[k].ok++; else sec[k].wrong.push(r); });
+    var need = spec.pass, out = {};
+    Object.keys(sec).forEach(function (k) { var x = sec[k]; out[k] = { ok: x.ok, n: x.n, pass: x.n ? x.ok / x.n >= need[k] : false, need: need[k], wrong: x.wrong }; });
+    // 弱项按「学生实际选的那个错项」诊断出的易混点算（不是这题所有干扰项的易混点）
+    var tags = {}; records.forEach(function (r) { if (r.ok) return; var t = realTag(r.tag); if (t) tags[t] = (tags[t] || 0) + 1; });
+    return { sections: out, tags: tags, pass: Object.keys(out).every(function (k) { return out[k].pass; }) };
+  }
+
+  /* ───────── 提问命中「收音 / 音变」时直接附上课件里的规则卡（不依赖云端回答对不对）─────────
+   * 返回 [{kind:'rule'|'jong'|'contrast', id, said?}]：先看问题里有没有点名规则，再看问到的韩文词读音和写法是否不同。 */
+  function ruleCardsFor(q, ctx) {
+    var t = String(q || ''), out = [], seen = {};
+    function push(kind, id, extra) { var k = kind + ':' + id; if (seen[k]) return; seen[k] = 1; out.push(Object.assign({ kind: kind, id: id }, extra || {})); }
+    if (/连音|连读|搬/.test(t)) push('rule', 'liaison');
+    if (/鼻音化|함니다|임니다|습니다|ㅂ니다/.test(t)) push('rule', 'nasal');
+    (t.match(/[가-힣]+/g) || []).forEach(function (w) {
+      if (H.syllables(w).length < 1) return;
+      var said = H.pronounce(w).map(function (d) { return H.compose(d.cho, d.jung, d.jong); }).join('');
+      var sy = H.syllables(w).map(H.decompose);
+      for (var i = 0; i + 1 < sy.length; i++) {
+        if (sy[i].jong && sy[i + 1].cho === 'ㅇ' && sy[i].jong !== 'ㅇ') push('rule', 'liaison', { word: w, said: said });
+        if (/[ㄱㄷㅂ]/.test(JONG_REP[sy[i].jong] || '') && /[ㄴㅁ]/.test(sy[i + 1].cho)) push('rule', 'nasal', { word: w, said: said });
+      }
+      if (/收音|받침|结尾|最后/.test(t)) sy.forEach(function (d) { if (d.jong && ctx.jong[JONG_REP[d.jong]]) push('jong', JONG_REP[d.jong], { word: w }); });
+    });
+    if (!out.length && /收音|받침/.test(t)) { var m = t.match(/[ㄱ-ㅎ]/); if (m && JONG_REP[m[0]] && ctx.jong[JONG_REP[m[0]]]) push('jong', JONG_REP[m[0]]); }
+    return out.slice(0, 2);
+  }
+
   var api = { unknownKana: unknownKana, PASS: PASS, TAG_ZH: TAG_ZH, SAME_SOUND: SAME_SOUND, JONG_REP: JONG_REP, jongContrast: jongContrast, sameSound: sameSound,
     DAY: DAY, SRS_DAYS: SRS_DAYS, srsId: srsId, srsAdd: srsAdd, srsGrade: srsGrade, srsDue: srsDue, srsItem: srsItem, checkReply: checkReply, STAGES: STAGES, STAGE_NAMES: STAGE_NAMES, FAST_MS: FAST_MS, Runner: Runner, rngFrom: rngFrom, shuffle: shuffle, fill: fill,
     itemTags: itemTags, confusables: confusables, diagnose: diagnose, contrastFor: contrastFor, buildReview: buildReview, allowedLetters: allowedLetters,
-    scriptedAnswer: scriptedAnswer, normalizeTyped: normalizeTyped };
+    scriptedAnswer: scriptedAnswer, normalizeTyped: normalizeTyped, checkFree: checkFree, mistakeText: mistakeText,
+    lessonCoreCards: lessonCoreCards, srsPlan: srsPlan, srsDefer: srsDefer, SRS_DAILY: SRS_DAILY, scorePlacement: scorePlacement, buildExit: buildExit, scoreExit: scoreExit, ruleCardsFor: ruleCardsFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.KOCore = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

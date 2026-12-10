@@ -19,7 +19,12 @@
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || typeof j.reply !== 'string' || !j.reply.trim()) throw new Error('上游 ' + r.status + (j.err ? '：' + j.err : ''));
+        if (!r.ok || typeof j.reply !== 'string' || !j.reply.trim()) {
+          var e = new Error('上游 ' + r.status + (j.err ? '：' + j.err : ''));
+          // 网关把上游的 403（免费额度用完）包在 503 里：识别出来，网页据此隐藏这个模型
+          e.quota = r.status === 403 || /403|quota|额度/i.test(String(j.lastError || '') + String(j.err || ''));
+          throw e;
+        }
         return clean(j.reply);
       });
     }, function (e) { throw new Error(e && e.name === 'AbortError' ? '超时' : '网络或跨域失败'); });
@@ -77,5 +82,10 @@
     }).join('；');
   }
 
-  root.KOCloud = { ENDPOINT: ENDPOINT, MODELS: MODELS, chat: chat, clean: clean, systemPrompt: systemPrompt };
+  /* 探测某个模型现在能不能用（1 个 token 的请求）：resolve 'ok' | 'quota' | 'error' */
+  function probe(model) {
+    return chat({ model: model, messages: [{ role: 'user', content: '好' }], max_tokens: 1, temperature: 0, timeoutMs: 15000 })
+      .then(function () { return 'ok'; }, function (e) { return e && e.quota ? 'quota' : 'error'; });
+  }
+  root.KOCloud = { ENDPOINT: ENDPOINT, MODELS: MODELS, chat: chat, clean: clean, systemPrompt: systemPrompt, probe: probe };
 })(window);
